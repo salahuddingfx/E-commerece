@@ -454,6 +454,7 @@ $app->group('/admin', function ($group) use ($pdo, $renderer) {
         ]);
 
         $_SESSION['flash'] = 'Product added successfully!';
+        EventBus::bump('products');
         return $response->withHeader('Location', '/admin/products')->withStatus(302);
     });
 
@@ -510,6 +511,7 @@ $app->group('/admin', function ($group) use ($pdo, $renderer) {
         ]);
 
         $_SESSION['flash'] = 'Product updated successfully!';
+        EventBus::bump('products');
         return $response->withHeader('Location', '/admin/products')->withStatus(302);
     });
 
@@ -517,6 +519,7 @@ $app->group('/admin', function ($group) use ($pdo, $renderer) {
         $stmt = $pdo->prepare('DELETE FROM products WHERE id = ?');
         $stmt->execute([(int) $args['id']]);
         $_SESSION['flash'] = 'Product deleted.';
+        EventBus::bump('products');
         return $response->withHeader('Location', '/admin/products')->withStatus(302);
     });
 
@@ -543,6 +546,7 @@ $app->group('/admin', function ($group) use ($pdo, $renderer) {
         $stmt = $pdo->prepare('UPDATE orders SET status = ?, tracking = ? WHERE id = ?');
         $stmt->execute([$status, json_encode($tracking), $id]);
         $_SESSION['flash'] = 'Order status updated to ' . strtoupper($status) . '.';
+        EventBus::bump('orders');
         return $response->withHeader('Location', '/admin/orders')->withStatus(302);
     });
 
