@@ -46,39 +46,88 @@ export default function ProductDetail() {
     .filter((p) => p.category === product.category && p.id !== product.id)
     .slice(0, 4);
 
+  const activeSize = selectedSize || product.sizes[0];
+  const activeColor = selectedColor || product.colors[0];
+
+  const cartItemIndex = items.findIndex(
+    (item) =>
+      item.id === product.id &&
+      item.selectedSize === activeSize &&
+      item.selectedColor === activeColor
+  );
+  const cartItem = cartItemIndex >= 0 ? items[cartItemIndex] : null;
+  const displayQty = cartItem ? cartItem.quantity : quantity;
+
   const qtyInCart = items
     .filter((item) => item.id === product.id)
     .reduce((sum, item) => sum + item.quantity, 0);
 
+  const handleDecrease = () => {
+    if (cartItem) {
+      if (cartItem.quantity <= 1) {
+        dispatch({ type: "REMOVE_FROM_CART", payload: cartItemIndex });
+        setQuantity(1);
+        toast.success(`${product.name} removed from cart`);
+      } else {
+        dispatch({
+          type: "UPDATE_QUANTITY",
+          payload: { index: cartItemIndex, quantity: cartItem.quantity - 1 },
+        });
+      }
+    } else {
+      setQuantity(Math.max(1, quantity - 1));
+    }
+  };
+
+  const handleIncrease = () => {
+    if (cartItem) {
+      dispatch({
+        type: "UPDATE_QUANTITY",
+        payload: { index: cartItemIndex, quantity: cartItem.quantity + 1 },
+      });
+    } else {
+      setQuantity(quantity + 1);
+    }
+  };
+
   const handleAddToCart = () => {
-    dispatch({
-      type: "ADD_TO_CART",
-      payload: {
-        id: product.id,
-        name: product.name,
-        price: product.price,
-        image: product.image,
-        selectedSize: selectedSize || product.sizes[0],
-        selectedColor: selectedColor || product.colors[0],
-        quantity,
-      },
-    });
-    toast.success(`${product.name} added to cart`);
+    if (cartItem) {
+      dispatch({
+        type: "UPDATE_QUANTITY",
+        payload: { index: cartItemIndex, quantity: cartItem.quantity + 1 },
+      });
+    } else {
+      dispatch({
+        type: "ADD_TO_CART",
+        payload: {
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          image: product.image,
+          selectedSize: activeSize,
+          selectedColor: activeColor,
+          quantity,
+        },
+      });
+    }
+    toast.success(`${product.name} updated in cart`);
   };
 
   const handleBuyNow = () => {
-    dispatch({
-      type: "ADD_TO_CART",
-      payload: {
-        id: product.id,
-        name: product.name,
-        price: product.price,
-        image: product.image,
-        selectedSize: selectedSize || product.sizes[0],
-        selectedColor: selectedColor || product.colors[0],
-        quantity,
-      },
-    });
+    if (!cartItem) {
+      dispatch({
+        type: "ADD_TO_CART",
+        payload: {
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          image: product.image,
+          selectedSize: activeSize,
+          selectedColor: activeColor,
+          quantity,
+        },
+      });
+    }
     navigate("/checkout");
   };
 
@@ -219,19 +268,30 @@ export default function ProductDetail() {
 
             {/* Quantity */}
             <div className="mb-8">
-              <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 mb-3">
-                Quantity
-              </h3>
+              <div className="flex items-center gap-3 mb-3">
+                <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+                  Quantity
+                </h3>
+                {cartItem && (
+                  <span className="font-tech text-[10px] font-semibold uppercase tracking-wider text-gold-600 bg-gold-50 border border-gold-300 px-2 py-0.5 rounded">
+                    Synced with Cart
+                  </span>
+                )}
+              </div>
               <div className="inline-flex items-center border border-slate-200 bg-glacier-50 rounded-lg">
                 <button
-                  onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                  onClick={handleDecrease}
+                  aria-label="Decrease quantity"
                   className="p-3 text-slate-500 hover:text-slate-900 transition-colors"
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
-                <span className="w-10 text-center text-sm font-medium text-slate-900 tabular-nums">{quantity}</span>
+                <span className="font-tech w-10 text-center text-sm font-semibold text-slate-900 tabular-nums">
+                  {displayQty}
+                </span>
                 <button
-                  onClick={() => setQuantity(quantity + 1)}
+                  onClick={handleIncrease}
+                  aria-label="Increase quantity"
                   className="p-3 text-slate-500 hover:text-slate-900 transition-colors"
                 >
                   <Plus className="w-3.5 h-3.5" />
