@@ -149,7 +149,7 @@ export default function ProductDetail() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           {/* Images */}
           <div>
-            <div className="aspect-[4/5] rounded-xl overflow-hidden bg-glacier-100 border border-slate-200 mb-3">
+            <div className="aspect-4/5 rounded-xl overflow-hidden bg-glacier-100 border border-slate-200 mb-3">
               <img
                 src={product.images[selectedImage]}
                 alt={product.name}
@@ -325,14 +325,14 @@ export default function ProductDetail() {
             <div className="flex flex-wrap gap-3 mb-8">
               <button
                 onClick={handleAddToCart}
-                className="flex-1 min-w-[160px] flex items-center justify-center gap-2 border border-slate-900 bg-white text-slate-900 py-3.5 rounded-lg text-xs font-semibold uppercase tracking-[0.14em] hover:bg-glacier-50 transition-colors"
+                className="flex-1 min-w-40 flex items-center justify-center gap-2 border border-slate-900 bg-white text-slate-900 py-3.5 rounded-lg text-xs font-semibold uppercase tracking-[0.14em] hover:bg-glacier-50 transition-colors"
               >
                 <ShoppingCart className="w-4 h-4" />
                 Add to Cart
               </button>
               <button
                 onClick={handleBuyNow}
-                className="flex-1 min-w-[160px] flex items-center justify-center gap-2 bg-slate-900 text-white py-3.5 rounded-lg text-xs font-semibold uppercase tracking-[0.14em] hover:bg-gold-500 transition-colors"
+                className="flex-1 min-w-40 flex items-center justify-center gap-2 bg-slate-900 text-white py-3.5 rounded-lg text-xs font-semibold uppercase tracking-[0.14em] hover:bg-gold-500 transition-colors"
               >
                 <Zap className="w-4 h-4" />
                 Order Now

@@ -205,7 +205,7 @@ export default function Checkout() {
               </span>
               {i < steps.length - 1 && (
                 <div
-                  className={`flex-1 min-w-[12px] h-px ${
+                  className={`flex-1 min-w-3 h-px ${
                     step > i + 1 ? "bg-emerald-600" : "bg-slate-200"
                   }`}
                 />

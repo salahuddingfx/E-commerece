@@ -79,7 +79,7 @@ export default function Home() {
           navigation
           pagination={{ clickable: true }}
           loop
-          className="h-[540px] md:h-[620px]"
+          className="h-135 md:h-155"
         >
           {heroSlides.map((slide, idx) => (
             <SwiperSlide key={idx}>
@@ -265,7 +265,7 @@ export default function Home() {
               </Link>
             </div>
           </div>
-          <div className="aspect-[16/10] lg:aspect-auto">
+          <div className="aspect-16/10 lg:aspect-auto">
             <img
               src="https://images.unsplash.com/photo-1483985988635-76728e1935b8?w=1000"
               alt="Seasonal Archive"

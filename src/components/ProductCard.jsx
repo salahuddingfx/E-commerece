@@ -55,7 +55,7 @@ export default function ProductCard({ product }) {
       className="group block bg-white rounded-xl overflow-hidden border border-slate-200/80 hover:border-gold-400 hover:shadow-lg hover:shadow-slate-900/5 transition-all duration-300"
     >
       {/* Image Container */}
-      <div className="relative overflow-hidden aspect-[4/5] bg-glacier-100">
+      <div className="relative overflow-hidden aspect-4/5 bg-glacier-100">
         <img
           src={product.image}
           alt={product.name}

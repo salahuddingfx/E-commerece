@@ -178,7 +178,7 @@ export default function Shop() {
                 setCategory(c);
                 setSearchParams(c !== "All" ? { category: c } : {});
               }}
-              className={`px-4 py-2 rounded-lg text-xs font-medium uppercase tracking-[0.1em] transition-colors flex items-center gap-2 ${
+              className={`px-4 py-2 rounded-lg text-xs font-medium uppercase tracking-widest transition-colors flex items-center gap-2 ${
                 category === c
                   ? "bg-slate-900 text-white font-semibold"
                   : "bg-white text-slate-600 border border-slate-200 hover:border-slate-400 hover:text-slate-900"
@@ -455,7 +455,7 @@ export default function Shop() {
                   to={`/product/${product.id}`}
                   className="group flex flex-col sm:flex-row bg-white rounded-xl overflow-hidden border border-slate-200 hover:border-gold-400 transition-all shadow-xs"
                 >
-                  <div className="sm:w-52 aspect-square sm:aspect-[4/3] bg-glacier-100 shrink-0 overflow-hidden">
+                  <div className="sm:w-52 aspect-square sm:aspect-4/3 bg-glacier-100 shrink-0 overflow-hidden">
                     <img
                       src={product.image}
                       alt={product.name}
@@ -509,7 +509,7 @@ export default function Shop() {
                             });
                             toast.success(`${product.name} added to cart`);
                           }}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-slate-900 bg-white text-slate-900 rounded-lg text-xs font-semibold uppercase tracking-[0.1em] hover:bg-glacier-50 transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-slate-900 bg-white text-slate-900 rounded-lg text-xs font-semibold uppercase tracking-widest hover:bg-glacier-50 transition-colors"
                         >
                           <ShoppingCart className="w-3.5 h-3.5" /> Add
                         </button>
@@ -530,7 +530,7 @@ export default function Shop() {
                             });
                             navigate("/checkout");
                           }}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 text-white rounded-lg text-xs font-semibold uppercase tracking-[0.1em] hover:bg-gold-500 transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 text-white rounded-lg text-xs font-semibold uppercase tracking-widest hover:bg-gold-500 transition-colors"
                         >
                           <Zap className="w-3.5 h-3.5" /> Order Now
                         </button>
@@ -576,7 +576,7 @@ export default function Shop() {
                 <button
                   key={page}
                   onClick={() => handlePageChange(page)}
-                  className={`font-tech min-w-[38px] h-[38px] rounded-lg text-xs font-semibold transition-colors ${
+                  className={`font-tech min-w-9.5 h-9.5 rounded-lg text-xs font-semibold transition-colors ${
                     currentPage === page
                       ? "bg-slate-900 text-white"
                       : "bg-white border border-slate-200 text-slate-600 hover:border-slate-400 hover:text-slate-900"

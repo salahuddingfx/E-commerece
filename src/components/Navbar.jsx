@@ -79,7 +79,7 @@ export default function Navbar() {
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 md:h-[72px]">
+          <div className="flex items-center justify-between h-16 md:h-18">
             {/* Brand Mark + Wordmark */}
             <Link to="/" className="flex items-center gap-3 group shrink-0">
               <div className="w-8 h-8 rounded-md bg-slate-900 flex items-center justify-center border border-slate-800 group-hover:border-gold-500 transition-colors">
@@ -144,7 +144,7 @@ export default function Navbar() {
                   Cart
                 </span>
                 {cartCount > 0 && (
-                  <span className="min-w-[18px] h-[18px] px-1 bg-gold-300 text-slate-900 text-[10px] rounded-full flex items-center justify-center font-tech font-bold tabular-nums">
+                  <span className="min-w-4.5 h-4.5 px-1 bg-gold-300 text-slate-900 text-[10px] rounded-full flex items-center justify-center font-tech font-bold tabular-nums">
                     {cartCount}
                   </span>
                 )}

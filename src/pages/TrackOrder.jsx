@@ -137,7 +137,7 @@ export default function TrackOrder() {
                 setMatchedOrders([]);
                 setSearched(false);
               }}
-              className={`flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2.5 rounded-md text-[11px] sm:text-xs font-semibold uppercase tracking-[0.08em] sm:tracking-[0.1em] transition-colors ${
+              className={`flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2.5 rounded-md text-[11px] sm:text-xs font-semibold uppercase tracking-[0.08em] sm:tracking-widest transition-colors ${
                 trackMode === "orderId"
                   ? "bg-slate-900 text-white"
                   : "text-slate-500 hover:text-slate-900"
@@ -154,7 +154,7 @@ export default function TrackOrder() {
                 setMatchedOrders([]);
                 setSearched(false);
               }}
-              className={`flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2.5 rounded-md text-[11px] sm:text-xs font-semibold uppercase tracking-[0.08em] sm:tracking-[0.1em] transition-colors ${
+              className={`flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2.5 rounded-md text-[11px] sm:text-xs font-semibold uppercase tracking-[0.08em] sm:tracking-widest transition-colors ${
                 trackMode === "phone"
                   ? "bg-slate-900 text-white"
                   : "text-slate-500 hover:text-slate-900"
