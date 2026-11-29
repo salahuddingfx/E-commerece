@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { ShoppingCart, Menu, X, Search, Truck } from "lucide-react";
 import { useCart } from "../context/CartContext";
+import { useSettings } from "../context/SettingsContext";
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -9,6 +10,7 @@ export default function Navbar() {
   const [searchQuery, setSearchQuery] = useState("");
   const [scrolled, setScrolled] = useState(false);
   const { cartCount } = useCart();
+  const { marquee } = useSettings();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -42,33 +44,26 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50">
-      {/* Top Announcement Marquee */}
-      <div className="bg-slate-900 py-1.5 overflow-hidden border-b border-slate-800">
-        <div className="animate-marquee">
-          {[0, 1].map((dup) => (
-            <div
-              key={dup}
-              className="flex items-center shrink-0 gap-10 px-5 font-tech text-[10px] tracking-[0.18em] uppercase text-slate-300"
-            >
-              <span>
-                Complimentary delivery nationwide on orders over{" "}
-                <strong className="text-gold-300 font-semibold">৳3,000</strong>
-              </span>
-              <span className="text-gold-400">•</span>
-              <span>
-                Dhaka 24–48H Express &amp;{" "}
-                <strong className="text-gold-300 font-semibold">64 Districts</strong>{" "}
-                Coverage
-              </span>
-              <span className="text-gold-400">•</span>
-              <span>Cash on Delivery, bKash, Nagad &amp; Cards Accepted</span>
-              <span className="text-gold-400">•</span>
-              <span>Track Orders via Order ID or Phone Number</span>
-              <span className="text-gold-400">•</span>
-            </div>
-          ))}
+      {/* Top Announcement Marquee (Controlled from Admin) */}
+      {marquee?.enabled && marquee.items?.length > 0 && (
+        <div className="bg-slate-900 py-1.5 overflow-hidden border-b border-slate-800">
+          <div className="animate-marquee">
+            {[0, 1].map((dup) => (
+              <div
+                key={dup}
+                className="flex items-center shrink-0 gap-10 px-5 font-tech text-[10px] tracking-[0.18em] uppercase text-slate-300"
+              >
+                {marquee.items.map((text, idx) => (
+                  <span key={idx} className="inline-flex items-center gap-10">
+                    <span>{text}</span>
+                    <span className="text-gold-400">•</span>
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Main Nav */}
       <nav

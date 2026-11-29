@@ -20,6 +20,7 @@ import PageMeta from "../components/PageMeta";
 import { ImageWithSkeleton } from "../components/Skeletons";
 import { fetchProducts } from "../services/api";
 import { useSSE } from "../hooks/useSSE";
+import { useSettings } from "../context/SettingsContext";
 
 const heroSlides = [
   {
