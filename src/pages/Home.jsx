@@ -13,7 +13,7 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 import "swiper/css/effect-fade";
-import products from "../data/products";
+import products, { reviewsData } from "../data/products";
 import ProductCard from "../components/ProductCard";
 
 const heroSlides = [
@@ -54,10 +54,14 @@ const features = [
 ];
 
 const heroCategories = [
-  { name: "Electronics", image: "https://images.unsplash.com/photo-1468495244123-6c6c332eeece?w=600", count: 3 },
-  { name: "Clothing", image: "https://images.unsplash.com/photo-1445205170230-053b83016050?w=600", count: 3 },
-  { name: "Accessories", image: "https://images.unsplash.com/photo-1523170335258-f5ed11844a49?w=600", count: 2 },
-  { name: "Home & Living", image: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600", count: 2 },
+  { name: "Electronics", image: "https://images.unsplash.com/photo-1468495244123-6c6c332eeece?w=500", count: 3 },
+  { name: "Clothing", image: "https://images.unsplash.com/photo-1445205170230-053b83016050?w=500", count: 3 },
+  { name: "Footwear", image: "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=500", count: 1 },
+  { name: "Accessories", image: "https://images.unsplash.com/photo-1523170335258-f5ed11844a49?w=500", count: 2 },
+  { name: "Bags", image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=500", count: 1 },
+  { name: "Home & Living", image: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=500", count: 2 },
+  { name: "Audio", image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500", count: 2, filter: "Electronics" },
+  { name: "Timepieces", image: "https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=500", count: 1, filter: "Accessories" },
 ];
 
 export default function Home() {
@@ -85,16 +89,16 @@ export default function Home() {
                   alt={slide.highlight}
                   className="absolute inset-0 w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/55 to-transparent" />
+                <div className="absolute inset-0 bg-slate-950/60" />
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
                   <div className="max-w-xl">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-gold-300 mb-4">
+                    <p className="font-tech text-[11px] font-medium uppercase tracking-[0.22em] text-gold-300 mb-4">
                       {slide.eyebrow}
                     </p>
-                    <h1 className="font-editorial text-5xl sm:text-6xl md:text-7xl font-semibold leading-[1.05] mb-5 text-white">
+                    <h1 className="font-editorial text-4xl sm:text-5xl md:text-6xl font-bold leading-[1.08] mb-5 text-white">
                       {slide.title}
                       <br />
-                      <span className="italic text-gold-300">{slide.highlight}</span>
+                      <span className="text-gold-300">{slide.highlight}</span>
                     </h1>
                     <p className="text-sm sm:text-base text-slate-200 mb-8 max-w-md leading-relaxed">
                       {slide.desc}
@@ -159,31 +163,45 @@ export default function Home() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
+        <Swiper
+          modules={[Navigation, Autoplay]}
+          spaceBetween={24}
+          slidesPerView={2}
+          loop
+          navigation
+          autoplay={{ delay: 3000, disableOnInteraction: false, pauseOnMouseEnter: true }}
+          breakpoints={{
+            640: { slidesPerView: 3 },
+            768: { slidesPerView: 4 },
+            1024: { slidesPerView: 5 },
+            1280: { slidesPerView: 6 },
+          }}
+        >
           {heroCategories.map((cat) => (
-            <Link
-              key={cat.name}
-              to={`/shop?category=${encodeURIComponent(cat.name)}`}
-              className="group relative rounded-xl overflow-hidden aspect-[3/4] border border-slate-200 hover:border-gold-400 transition-colors"
-            >
-              <img
-                src={cat.image}
-                alt={cat.name}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
-              <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between">
-                <div>
-                  <h3 className="text-white font-medium text-base group-hover:text-gold-300 transition-colors">
-                    {cat.name}
-                  </h3>
-                  <p className="text-slate-300 text-xs mt-0.5">{cat.count} pieces</p>
+            <SwiperSlide key={cat.name} className="py-2">
+              <Link
+                to={`/shop?category=${encodeURIComponent(cat.filter || cat.name)}`}
+                className="group flex flex-col items-center text-center"
+              >
+                <div className="w-36 h-36 sm:w-40 sm:h-40 rounded-full overflow-hidden border-2 border-slate-200 group-hover:border-gold-500 p-1 bg-white transition-all duration-300 shadow-xs group-hover:shadow-md">
+                  <div className="w-full h-full rounded-full overflow-hidden bg-glacier-100">
+                    <img
+                      src={cat.image}
+                      alt={cat.name}
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                    />
+                  </div>
                 </div>
-                <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-gold-300 group-hover:translate-x-1 transition-all" />
-              </div>
-            </Link>
+                <h3 className="mt-4 text-sm font-semibold text-slate-900 group-hover:text-gold-600 transition-colors">
+                  {cat.name}
+                </h3>
+                <p className="font-tech text-[11px] text-slate-500 mt-0.5">
+                  {cat.count} {cat.count === 1 ? "piece" : "pieces"}
+                </p>
+              </Link>
+            </SwiperSlide>
           ))}
-        </div>
+        </Swiper>
       </section>
 
       {/* Featured Products Slider (Glacier Gray Section) */}
@@ -232,8 +250,8 @@ export default function Home() {
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-gold-600 mb-3">
               Seasonal Archive
             </p>
-            <h2 className="font-editorial text-3xl md:text-5xl font-semibold text-slate-900 leading-tight mb-4">
-              Crafted for <span className="italic text-gold-500">Longevity</span>
+            <h2 className="font-editorial text-3xl md:text-4xl font-bold text-slate-900 leading-tight mb-4">
+              Crafted for <span className="text-gold-500">Longevity</span>
             </h2>
             <p className="text-slate-600 text-sm leading-relaxed mb-8 max-w-md">
               Enjoy up to 40% off selected leather goods, precision electronics, and organic wardrobe staples during our seasonal archive event.
@@ -294,20 +312,85 @@ export default function Home() {
         </Swiper>
       </section>
 
-      {/* Editorial Quote */}
+      {/* Client Reviews Slider */}
       <section className="bg-glacier-50 border-t border-slate-200 py-20">
-        <div className="max-w-2xl mx-auto px-4 text-center">
-          <div className="flex justify-center gap-1 mb-6">
-            {[...Array(5)].map((_, i) => (
-              <Star key={i} className="w-4 h-4 text-gold-400 fill-gold-400" />
-            ))}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div>
+              <p className="font-tech text-[11px] font-semibold uppercase tracking-[0.22em] text-gold-600 mb-2">
+                Testimonials
+              </p>
+              <h2 className="font-editorial text-3xl md:text-4xl font-semibold text-slate-900">
+                Client Impressions
+              </h2>
+            </div>
+            <Link
+              to="/reviews"
+              className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-600 hover:text-gold-600 flex items-center gap-1.5 transition-colors"
+            >
+              All Reviews <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
-          <blockquote className="font-editorial text-2xl md:text-3xl text-slate-800 italic leading-relaxed mb-6">
-            “Every detail from the stitching to the packaging feels intentional. ShopVerse has become my first stop for timeless essentials.”
-          </blockquote>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold-600">
-            Sarah Johnson — Verified Client
-          </p>
+
+          <Swiper
+            modules={[Navigation, Pagination, Autoplay]}
+            spaceBetween={20}
+            slidesPerView={1}
+            loop
+            navigation
+            pagination={{ clickable: true }}
+            autoplay={{ delay: 4500, disableOnInteraction: false, pauseOnMouseEnter: true }}
+            breakpoints={{
+              768: { slidesPerView: 2 },
+              1024: { slidesPerView: 3 },
+            }}
+            className="pb-12"
+          >
+            {reviewsData.map((review) => (
+              <SwiperSlide key={review.id} className="h-auto">
+                <div className="bg-white border border-slate-200 rounded-xl p-6 h-full flex flex-col justify-between shadow-xs">
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <div className="flex gap-0.5">
+                        {[...Array(5)].map((_, i) => (
+                          <Star
+                            key={i}
+                            className={`w-3.5 h-3.5 ${
+                              i < review.rating
+                                ? "text-gold-400 fill-gold-400"
+                                : "text-slate-200"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <span className="font-tech text-[10px] uppercase tracking-wider text-gold-600 bg-glacier-50 border border-slate-200 px-2 py-0.5 rounded">
+                        {review.product}
+                      </span>
+                    </div>
+
+                    <h3 className="text-sm font-semibold text-slate-900 mb-2">
+                      {review.title}
+                    </h3>
+                    <p className="text-sm text-slate-600 leading-relaxed mb-6">
+                      “{review.comment}”
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-3 pt-4 border-t border-slate-100">
+                    <div className="w-8 h-8 rounded-full bg-glacier-100 border border-slate-200 text-slate-700 flex items-center justify-center font-tech font-semibold text-xs">
+                      {review.avatar}
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold text-slate-900">{review.name}</p>
+                      <p className="font-tech text-[10px] uppercase tracking-wider text-slate-400">
+                        Verified Client
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </SwiperSlide>
+            ))}
+          </Swiper>
         </div>
       </section>
     </div>

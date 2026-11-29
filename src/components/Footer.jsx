@@ -138,16 +138,19 @@ export default function Footer() {
             </h4>
             <ul className="space-y-3 text-sm">
               {[
-                "Shipping & Delivery",
-                "Returns & Exchanges",
-                "Care & Materials",
-                "Size Guide",
-                "Privacy Policy",
+                { to: "/shipping-policy", label: "Shipping & Delivery" },
+                { to: "/returns-policy", label: "Returns & Refunds" },
+                { to: "/faq", label: "FAQ" },
+                { to: "/size-guide", label: "Size Guide" },
+                { to: "/privacy-policy", label: "Privacy Policy" },
               ].map((item) => (
-                <li key={item}>
-                  <a href="#" className="text-slate-600 hover:text-gold-600 transition-colors">
-                    {item}
-                  </a>
+                <li key={item.to}>
+                  <Link
+                    to={item.to}
+                    className="text-slate-600 hover:text-gold-600 transition-colors"
+                  >
+                    {item.label}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -189,9 +192,9 @@ export default function Footer() {
             © 2026 ShopVerse. All rights reserved.
           </p>
           <div className="flex gap-6 text-xs text-slate-500">
-            <a href="#" className="hover:text-slate-900 transition-colors">Terms</a>
-            <a href="#" className="hover:text-slate-900 transition-colors">Privacy</a>
-            <a href="#" className="hover:text-slate-900 transition-colors">Cookies</a>
+            <Link to="/terms" className="hover:text-slate-900 transition-colors">Terms</Link>
+            <Link to="/privacy-policy" className="hover:text-slate-900 transition-colors">Privacy</Link>
+            <Link to="/cookie-policy" className="hover:text-slate-900 transition-colors">Cookies</Link>
           </div>
         </div>
       </div>

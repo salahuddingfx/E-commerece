@@ -130,7 +130,7 @@ export default function ProductDetail() {
               </span>
             </div>
 
-            <div className="flex items-baseline gap-3 mb-6 pb-6 border-b border-slate-200 tabular-nums">
+            <div className="font-tech flex items-baseline gap-3 mb-6 pb-6 border-b border-slate-200 tabular-nums">
               <span className="text-2xl font-semibold text-slate-900">
                 ${product.price.toFixed(2)}
               </span>

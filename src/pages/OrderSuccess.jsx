@@ -40,7 +40,7 @@ export default function OrderSuccess() {
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
                 <p className="text-[10px] text-slate-400 uppercase tracking-[0.14em]">Order ID</p>
-                <p className="font-semibold text-gold-600 text-base mt-0.5 tabular-nums">{order.id}</p>
+                <p className="font-tech font-semibold text-gold-600 text-base mt-0.5 tabular-nums">{order.id}</p>
               </div>
               <div>
                 <p className="text-[10px] text-slate-400 uppercase tracking-[0.14em]">Phone Number</p>

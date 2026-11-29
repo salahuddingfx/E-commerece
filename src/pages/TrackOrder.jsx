@@ -166,7 +166,7 @@ export default function TrackOrder() {
               <div className="flex flex-wrap justify-between gap-4 mb-8 pb-6 border-b border-slate-200">
                 <div>
                   <p className="text-[10px] text-slate-400 uppercase tracking-[0.14em]">Order ID</p>
-                  <p className="font-semibold text-gold-600 text-base mt-0.5 tabular-nums">{matchedOrder.id}</p>
+                  <p className="font-tech font-semibold text-gold-600 text-base mt-0.5 tabular-nums">{matchedOrder.id}</p>
                 </div>
                 <div>
                   <p className="text-[10px] text-slate-400 uppercase tracking-[0.14em]">Phone</p>

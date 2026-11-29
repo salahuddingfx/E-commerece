@@ -13,6 +13,7 @@ import About from "./pages/About";
 import Contact from "./pages/Contact";
 import Reviews from "./pages/Reviews";
 import TrackOrder from "./pages/TrackOrder";
+import PolicyPage from "./pages/PolicyPage";
 import ScrollToTop from "./components/ScrollToTop";
 
 function App() {
@@ -34,6 +35,13 @@ function App() {
               <Route path="/contact" element={<Contact />} />
               <Route path="/reviews" element={<Reviews />} />
               <Route path="/track-order" element={<TrackOrder />} />
+              <Route path="/privacy-policy" element={<PolicyPage policyKey="privacy-policy" />} />
+              <Route path="/terms" element={<PolicyPage policyKey="terms" />} />
+              <Route path="/shipping-policy" element={<PolicyPage policyKey="shipping-policy" />} />
+              <Route path="/returns-policy" element={<PolicyPage policyKey="returns-policy" />} />
+              <Route path="/cookie-policy" element={<PolicyPage policyKey="cookie-policy" />} />
+              <Route path="/size-guide" element={<PolicyPage policyKey="size-guide" />} />
+              <Route path="/faq" element={<PolicyPage policyKey="faq" />} />
             </Routes>
           </main>
           <Footer />

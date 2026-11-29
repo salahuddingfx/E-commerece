@@ -13,8 +13,8 @@
   --color-gold-600: #8f6b14;
   --color-gold: #c59b27;
 
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 body {
@@ -24,7 +24,12 @@ body {
 }
 
 .font-editorial {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
+  letter-spacing: -0.025em;
+}
+
+.font-tech {
+  font-family: var(--font-mono);
 }
 
 /* Clean light scrollbar */

@@ -43,14 +43,14 @@ export default function ProductCard({ product }) {
         {/* Minimal Badges */}
         <div className="absolute top-3 left-3 flex flex-col gap-1.5">
           {product.badge && (
-            <span className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] bg-white/95 backdrop-blur-md text-slate-900 border border-slate-200 rounded shadow-xs">
+            <span className="font-tech px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.12em] bg-white/95 backdrop-blur-md text-slate-900 border border-slate-200 rounded shadow-xs">
               {product.badge}
             </span>
           )}
         </div>
 
         {discount > 0 && (
-          <span className="absolute top-3 right-3 px-2 py-1 text-[10px] font-semibold tracking-wider bg-slate-900 text-white rounded tabular-nums">
+          <span className="font-tech absolute top-3 right-3 px-2 py-1 text-[10px] font-semibold tracking-wider bg-slate-900 text-white rounded tabular-nums">
             -{discount}%
           </span>
         )}
@@ -83,7 +83,7 @@ export default function ProductCard({ product }) {
           {product.name}
         </h3>
 
-        <div className="flex items-baseline gap-2 tabular-nums">
+        <div className="font-tech flex items-baseline gap-2 tabular-nums">
           <span className="text-sm font-semibold text-slate-900">
             ${product.price.toFixed(2)}
           </span>
