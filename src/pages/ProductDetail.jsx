@@ -51,7 +51,7 @@ export default function ProductDetail() {
     );
   }
 
-  const related = products
+  const related = allProducts
     .filter((p) => p.category === product.category && p.id !== product.id)
     .slice(0, 4);
 
