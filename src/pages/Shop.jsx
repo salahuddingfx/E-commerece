@@ -13,9 +13,11 @@ import {
   ShoppingCart,
   Zap,
 } from "lucide-react";
-import products, { categories } from "../data/products";
+import products as fallbackProducts, { categories } from "../data/products";
 import ProductCard from "../components/ProductCard";
 import PageMeta from "../components/PageMeta";
+import { ProductCardSkeleton } from "../components/Skeletons";
+import { fetchProducts } from "../services/api";
 import { useCart } from "../context/CartContext";
 import toast from "react-hot-toast";
 
@@ -68,16 +70,30 @@ export default function Shop() {
     setCurrentPage(1);
   }, [search, category, sort, pricePreset, maxPrice, selectedBadge, minRating, perPage]);
 
+  const [allProducts, setAllProducts] = useState(fallbackProducts);
+  const [loadingProducts, setLoadingProducts] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    fetchProducts().then((list) => {
+      if (active) {
+        setAllProducts(list);
+        setLoadingProducts(false);
+      }
+    });
+    return () => { active = false; };
+  }, []);
+
   const categoryCounts = useMemo(() => {
-    const counts = { All: products.length };
-    products.forEach((p) => {
+    const counts = { All: allProducts.length };
+    allProducts.forEach((p) => {
       counts[p.category] = (counts[p.category] || 0) + 1;
     });
     return counts;
-  }, []);
+  }, [allProducts]);
 
   const filtered = useMemo(() => {
-    let result = [...products];
+    let result = [...allProducts];
 
     if (category !== "All") {
       result = result.filter((p) => p.category === category);
@@ -123,7 +139,7 @@ export default function Shop() {
     }
 
     return result;
-  }, [search, category, sort, pricePreset, maxPrice, selectedBadge, minRating]);
+  }, [allProducts, search, category, sort, pricePreset, maxPrice, selectedBadge, minRating]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
   const paginatedProducts = useMemo(() => {
@@ -445,7 +461,13 @@ export default function Shop() {
         </div>
 
         {/* Products Grid or List */}
-        {paginatedProducts.length > 0 ? (
+        {loadingProducts ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+              <ProductCardSkeleton key={n} />
+            ))}
+          </div>
+        ) : paginatedProducts.length > 0 ? (
           gridView ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
               {paginatedProducts.map((product) => (
