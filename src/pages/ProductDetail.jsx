@@ -17,6 +17,7 @@ import ProductCard from "../components/ProductCard";
 import PageMeta from "../components/PageMeta";
 import { ImageWithSkeleton } from "../components/Skeletons";
 import { fetchProducts } from "../services/api";
+import { useSSE } from "../hooks/useSSE";
 import { useCart } from "../context/CartContext";
 import toast from "react-hot-toast";
 
@@ -30,6 +31,12 @@ export default function ProductDetail() {
   useEffect(() => {
     fetchProducts().then(setAllProducts);
   }, []);
+
+  useSSE({
+    onProductsUpdated: () => {
+      fetchProducts().then(setAllProducts);
+    },
+  });
 
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");

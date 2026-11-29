@@ -85,6 +85,12 @@ export default function Shop() {
     return () => { active = false; };
   }, []);
 
+  useSSE({
+    onProductsUpdated: () => {
+      fetchProducts().then(setAllProducts);
+    },
+  });
+
   const categoryCounts = useMemo(() => {
     const counts = { All: allProducts.length };
     allProducts.forEach((p) => {
