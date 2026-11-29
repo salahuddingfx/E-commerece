@@ -42,6 +42,10 @@ export default function Contact() {
 
   return (
     <div className="bg-glacier-50 text-slate-900 min-h-screen">
+      <PageMeta
+        title="Contact Us"
+        description="Reach ShopVerse Bangladesh client services in Banani, Dhaka by phone, email, or inquiry form."
+      />
       {/* Header */}
       <section className="bg-white border-b border-slate-200 py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">

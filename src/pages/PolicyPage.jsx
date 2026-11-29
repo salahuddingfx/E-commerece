@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { policiesData, policyNavList } from "../data/policies";
+import PageMeta from "../components/PageMeta";
 
 export default function PolicyPage({ policyKey }) {
   const policy = policiesData[policyKey] || policiesData["privacy-policy"];

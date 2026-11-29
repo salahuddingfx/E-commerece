@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Star, ThumbsUp, MessageSquare } from "lucide-react";
 import { reviewsData } from "../data/products";
+import PageMeta from "../components/PageMeta";
 
 const ratingBreakdown = [
   { stars: 5, pct: 68 },
@@ -20,6 +21,10 @@ export default function Reviews() {
 
   return (
     <div className="bg-glacier-50 text-slate-900 min-h-screen">
+      <PageMeta
+        title="Client Reviews"
+        description="Read verified client reviews and ratings for ShopVerse Bangladesh products."
+      />
       {/* Header */}
       <section className="bg-white border-b border-slate-200 py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
