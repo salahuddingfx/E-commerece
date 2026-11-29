@@ -23,12 +23,32 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50">
-      {/* Top Announcement Bar */}
-      <div className="bg-slate-900 text-center py-2 px-4">
-        <p className="text-[11px] tracking-[0.16em] uppercase text-slate-300">
-          Complimentary express shipping on orders over{" "}
-          <span className="text-gold-300 font-semibold">$50</span>
-        </p>
+      {/* Top Announcement Marquee */}
+      <div className="bg-slate-900 py-2 overflow-hidden border-b border-slate-800">
+        <div className="animate-marquee">
+          {[0, 1].map((dup) => (
+            <div
+              key={dup}
+              className="flex items-center shrink-0 gap-10 px-5 font-tech text-[11px] tracking-[0.16em] uppercase text-slate-300"
+            >
+              <span>
+                Complimentary express shipping on orders over{" "}
+                <strong className="text-gold-300 font-semibold">$50</strong>
+              </span>
+              <span className="text-gold-400">•</span>
+              <span>
+                Seasonal Archive: Up to{" "}
+                <strong className="text-gold-300 font-semibold">40% Off</strong>{" "}
+                Selected Pieces
+              </span>
+              <span className="text-gold-400">•</span>
+              <span>30-Day Seamless Returns &amp; 2-Year Warranty</span>
+              <span className="text-gold-400">•</span>
+              <span>Track Orders via Order ID or Phone Number</span>
+              <span className="text-gold-400">•</span>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Main Nav */}
