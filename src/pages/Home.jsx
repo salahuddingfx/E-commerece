@@ -15,6 +15,7 @@ import "swiper/css/pagination";
 import "swiper/css/effect-fade";
 import products, { reviewsData } from "../data/products";
 import ProductCard from "../components/ProductCard";
+import PageMeta from "../components/PageMeta";
 
 const heroSlides = [
   {
@@ -70,6 +71,10 @@ export default function Home() {
 
   return (
     <div className="bg-white text-slate-900">
+      <PageMeta
+        title="Modern Lifestyle & Luxury Essentials"
+        description="ShopVerse Bangladesh — Discover curated footwear, leather bags, electronics, apparel, and home living with fast delivery across all 64 districts."
+      />
       {/* Multi-Slide Editorial Hero */}
       <section className="relative border-b border-slate-200">
         <Swiper

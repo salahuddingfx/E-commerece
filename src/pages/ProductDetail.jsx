@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import products from "../data/products";
 import ProductCard from "../components/ProductCard";
+import PageMeta from "../components/PageMeta";
 import { useCart } from "../context/CartContext";
 import toast from "react-hot-toast";
 
@@ -32,6 +33,7 @@ export default function ProductDetail() {
   if (!product) {
     return (
       <div className="min-h-screen bg-white text-slate-900 flex items-center justify-center">
+        <PageMeta title="Product Not Found" />
         <div className="text-center">
           <h2 className="font-editorial text-3xl font-semibold mb-3">Piece Not Found</h2>
           <Link to="/shop" className="text-xs uppercase tracking-[0.14em] text-gold-600 hover:underline">
@@ -133,6 +135,10 @@ export default function ProductDetail() {
 
   return (
     <div className="min-h-screen bg-white text-slate-900">
+      <PageMeta
+        title={`${product.name} — ৳${product.price.toLocaleString()}`}
+        description={product.description}
+      />
       {/* Breadcrumb */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] text-slate-400">

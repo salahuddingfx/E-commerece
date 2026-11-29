@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import products, { categories } from "../data/products";
 import ProductCard from "../components/ProductCard";
+import PageMeta from "../components/PageMeta";
 import { useCart } from "../context/CartContext";
 import toast from "react-hot-toast";
 
@@ -156,6 +157,10 @@ export default function Shop() {
 
   return (
     <div className="min-h-screen bg-glacier-50 text-slate-900">
+      <PageMeta
+        title={category !== "All" ? `${category} Collection` : "Shop All Collections"}
+        description={`Browse ${filtered.length} curated ${category !== "All" ? category.toLowerCase() : ""} products in BDT with nationwide delivery across Bangladesh.`}
+      />
       {/* Header */}
       <div className="bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
