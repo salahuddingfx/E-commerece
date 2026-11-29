@@ -86,6 +86,8 @@ export default function About() {
             <img
               src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800"
               alt="ShopVerse Studio"
+              loading="lazy"
+              decoding="async"
               className="w-full h-96 object-cover"
             />
           </div>
@@ -151,6 +153,8 @@ export default function About() {
                 <img
                   src={person.image}
                   alt={person.name}
+                  loading="lazy"
+                  decoding="async"
                   className="w-28 h-28 mx-auto rounded-full object-cover mb-4 border border-slate-200"
                 />
                 <h3 className="font-medium text-slate-900 text-sm">{person.name}</h3>

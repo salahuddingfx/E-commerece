@@ -499,7 +499,13 @@ export default function Checkout() {
                   <div className="space-y-3">
                     {items.map((item) => (
                       <div key={`${item.id}-${item.selectedSize}`} className="flex items-center gap-3">
-                        <img src={item.image} alt="" className="w-12 h-14 rounded object-cover border border-slate-200" />
+                        <img
+                          src={item.image}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          className="w-12 h-14 rounded object-cover border border-slate-200"
+                        />
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium text-slate-900 truncate">{item.name}</p>
                           <p className="text-xs text-slate-500">Qty: {item.quantity}</p>

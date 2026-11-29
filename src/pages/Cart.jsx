@@ -50,6 +50,8 @@ export default function Cart() {
                   <img
                     src={item.image}
                     alt={item.name}
+                    loading="lazy"
+                    decoding="async"
                     className="w-24 h-28 object-cover rounded-lg border border-slate-200"
                   />
                 </Link>

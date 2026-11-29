@@ -193,6 +193,8 @@ export default function Home() {
                     <img
                       src={cat.image}
                       alt={cat.name}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     />
                   </div>
@@ -274,6 +276,8 @@ export default function Home() {
             <img
               src="https://images.unsplash.com/photo-1483985988635-76728e1935b8?w=1000"
               alt="Seasonal Archive"
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover"
             />
           </div>
