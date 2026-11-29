@@ -1,19 +1,19 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Lock, Truck, Check, ShoppingCart, Banknote, Smartphone, CreditCard } from "lucide-react";
+import {
+  Lock,
+  Truck,
+  Check,
+  ShoppingCart,
+  Banknote,
+  Smartphone,
+  CreditCard,
+  Sparkles,
+  MapPin,
+} from "lucide-react";
 import { useCart } from "../context/CartContext";
+import { bdLocations, detectLocationFromAddress } from "../data/bdLocations";
 import toast from "react-hot-toast";
-
-const bdDivisions = [
-  "Dhaka",
-  "Chattogram",
-  "Sylhet",
-  "Rajshahi",
-  "Khulna",
-  "Barishal",
-  "Rangpur",
-  "Mymensingh",
-];
 
 const paymentMethods = [
   { id: "cod", label: "Cash on Delivery", desc: "Pay in cash upon parcel arrival", icon: Banknote },
@@ -26,13 +26,16 @@ export default function Checkout() {
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [paymentMethod, setPaymentMethod] = useState("cod");
+  const [autoDetected, setAutoDetected] = useState(false);
+
   const [formData, setFormData] = useState({
     email: "",
     firstName: "",
     lastName: "",
-    address: "",
-    area: "",
+    fullAddress: "",
     division: "Dhaka",
+    district: "Dhaka",
+    upazila: "Banani",
     phone: "",
     mfsNumber: "",
     trxId: "",
@@ -42,12 +45,74 @@ export default function Checkout() {
     nameOnCard: "",
   });
 
+  const divisions = Object.keys(bdLocations);
+  const districts = Object.keys(bdLocations[formData.division] || {});
+  const upazilas = bdLocations[formData.division]?.[formData.district] || [];
+
   const deliveryFee =
-    cartTotal >= 3000 ? 0 : formData.division === "Dhaka" ? 80 : 130;
+    cartTotal >= 3000 ? 0 : formData.district === "Dhaka" ? 80 : 130;
   const total = cartTotal + deliveryFee;
 
-  const handleChange = (e) =>
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    if (name === "fullAddress") {
+      const detected = detectLocationFromAddress(value);
+      if (detected) {
+        setFormData((prev) => ({
+          ...prev,
+          fullAddress: value,
+          division: detected.division,
+          district: detected.district,
+          upazila: detected.upazila,
+        }));
+        setAutoDetected(true);
+        return;
+      }
+      setAutoDetected(false);
+    }
+
+    if (name === "division") {
+      const nextDistricts = Object.keys(bdLocations[value] || {});
+      const firstDistrict = nextDistricts[0] || "";
+      const firstUpazila = bdLocations[value]?.[firstDistrict]?.[0] || "";
+      setAutoDetected(false);
+      setFormData((prev) => ({
+        ...prev,
+        division: value,
+        district: firstDistrict,
+        upazila: firstUpazila,
+      }));
+      return;
+    }
+
+    if (name === "district") {
+      const firstUpazila = bdLocations[formData.division]?.[value]?.[0] || "";
+      setAutoDetected(false);
+      setFormData((prev) => ({
+        ...prev,
+        district: value,
+        upazila: firstUpazila,
+      }));
+      return;
+    }
+
+    if (name === "upazila") {
+      setAutoDetected(false);
+    }
+
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const formattedAddress = [
+    formData.fullAddress.trim(),
+    formData.upazila,
+    formData.district,
+    `${formData.division} Division`,
+    "Bangladesh",
+  ]
+    .filter(Boolean)
+    .join(", ");
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -60,13 +125,13 @@ export default function Checkout() {
         phone: formData.phone.trim() || "01700000000",
         customerName: `${formData.firstName} ${formData.lastName}`,
         email: formData.email,
-        address: `${formData.address}, ${formData.area}, ${formData.division}`,
+        address: formattedAddress,
         paymentMethod:
           paymentMethods.find((m) => m.id === paymentMethod)?.label || "Cash on Delivery",
         date: new Date().toISOString().split("T")[0],
         status: "processing",
         estimatedDelivery:
-          formData.division === "Dhaka" ? "24–48 hours" : "2–4 business days",
+          formData.district === "Dhaka" ? "24–48 hours" : "2–4 business days",
         total: total.toLocaleString(),
         items: items.map((item) => ({
           name: item.name,
@@ -110,7 +175,7 @@ export default function Checkout() {
 
   return (
     <div className="min-h-screen bg-glacier-50 text-slate-900">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Steps indicator */}
         <div className="flex items-center justify-center gap-4 mb-10">
           {steps.map((s, i) => (
@@ -152,10 +217,10 @@ export default function Checkout() {
                 <>
                   <h2 className="text-base font-semibold text-slate-900 mb-6 flex items-center gap-2.5">
                     <Truck className="w-4 h-4 text-gold-500" />
-                    Delivery Details (Bangladesh)
+                    Delivery Details (All 64 Districts)
                   </h2>
                   <div className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <input
                         name="firstName"
                         placeholder="First name"
@@ -173,53 +238,121 @@ export default function Checkout() {
                         className="px-4 py-3 bg-glacier-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-gold-500 text-sm"
                       />
                     </div>
-                    <input
-                      name="phone"
-                      type="tel"
-                      placeholder="Phone number (e.g. 017XXXXXXXX)"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      required
-                      className="w-full px-4 py-3 bg-glacier-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-gold-500 text-sm"
-                    />
-                    <input
-                      name="email"
-                      type="email"
-                      placeholder="Email address (optional)"
-                      value={formData.email}
-                      onChange={handleChange}
-                      className="w-full px-4 py-3 bg-glacier-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-gold-500 text-sm"
-                    />
-                    <div className="grid grid-cols-2 gap-4">
-                      <select
-                        name="division"
-                        value={formData.division}
-                        onChange={handleChange}
-                        className="px-4 py-3 bg-glacier-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-gold-500 text-sm"
-                      >
-                        {bdDivisions.map((div) => (
-                          <option key={div} value={div}>
-                            {div} Division
-                          </option>
-                        ))}
-                      </select>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <input
-                        name="area"
-                        placeholder="Area / Thana (e.g. Banani)"
-                        value={formData.area}
+                        name="phone"
+                        type="tel"
+                        placeholder="Phone (e.g. 017XXXXXXXX)"
+                        value={formData.phone}
                         onChange={handleChange}
                         required
                         className="px-4 py-3 bg-glacier-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-gold-500 text-sm"
                       />
+                      <input
+                        name="email"
+                        type="email"
+                        placeholder="Email (optional)"
+                        value={formData.email}
+                        onChange={handleChange}
+                        className="px-4 py-3 bg-glacier-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-gold-500 text-sm"
+                      />
                     </div>
-                    <input
-                      name="address"
-                      placeholder="House, Road & Flat No."
-                      value={formData.address}
-                      onChange={handleChange}
-                      required
-                      className="w-full px-4 py-3 bg-glacier-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-gold-500 text-sm"
-                    />
+
+                    {/* Full Address with Smart Auto-Pick */}
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+                          Full Address
+                        </label>
+                        {autoDetected && (
+                          <span className="inline-flex items-center gap-1 font-tech text-[10px] font-semibold text-gold-600 bg-gold-50 border border-gold-300 px-2 py-0.5 rounded">
+                            <Sparkles className="w-3 h-3" />
+                            Auto-picked: {formData.upazila}, {formData.district}
+                          </span>
+                        )}
+                      </div>
+                      <textarea
+                        name="fullAddress"
+                        rows={2}
+                        placeholder="House, Road, Flat, Area (e.g. House 42, Road 11, Banani, Dhaka or Zindabazar, Sylhet)"
+                        value={formData.fullAddress}
+                        onChange={handleChange}
+                        required
+                        className="w-full px-4 py-3 bg-glacier-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-gold-500 text-sm resize-none"
+                      />
+                      <p className="text-[11px] text-slate-400 mt-1">
+                        Tip: Typing your area/district in the full address automatically selects Division, District &amp; Upazila below.
+                      </p>
+                    </div>
+
+                    {/* Cascading Division -> District -> Sub-District */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 mb-1.5">
+                          Division
+                        </label>
+                        <select
+                          name="division"
+                          value={formData.division}
+                          onChange={handleChange}
+                          className="w-full px-3 py-2.5 bg-glacier-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-gold-500 text-sm"
+                        >
+                          {divisions.map((div) => (
+                            <option key={div} value={div}>
+                              {div}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 mb-1.5">
+                          District (Zilla)
+                        </label>
+                        <select
+                          name="district"
+                          value={formData.district}
+                          onChange={handleChange}
+                          className="w-full px-3 py-2.5 bg-glacier-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-gold-500 text-sm"
+                        >
+                          {districts.map((dist) => (
+                            <option key={dist} value={dist}>
+                              {dist}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 mb-1.5">
+                          Sub-District / Thana
+                        </label>
+                        <select
+                          name="upazila"
+                          value={formData.upazila}
+                          onChange={handleChange}
+                          className="w-full px-3 py-2.5 bg-glacier-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-gold-500 text-sm"
+                        >
+                          {upazilas.map((upa) => (
+                            <option key={upa} value={upa}>
+                              {upa}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Live Formatted Address Preview */}
+                    <div className="p-3.5 rounded-lg bg-glacier-50 border border-slate-200 flex items-start gap-2.5">
+                      <MapPin className="w-4 h-4 text-gold-500 shrink-0 mt-0.5" />
+                      <div className="text-xs text-slate-600 leading-relaxed">
+                        <span className="font-semibold text-slate-900 block mb-0.5">
+                          Delivery Destination:
+                        </span>
+                        {formattedAddress}
+                      </div>
+                    </div>
                   </div>
                 </>
               )}
@@ -344,8 +477,7 @@ export default function Checkout() {
                       </h3>
                       <p className="text-sm text-slate-700 leading-relaxed">
                         {formData.firstName} {formData.lastName} · <span className="font-tech">{formData.phone}</span><br />
-                        {formData.address}, {formData.area}<br />
-                        {formData.division}, Bangladesh
+                        {formattedAddress}
                       </p>
                     </div>
                     <div className="bg-glacier-50 border border-slate-200 rounded-lg p-4">
@@ -406,7 +538,9 @@ export default function Checkout() {
                   <span className="text-slate-900 font-medium">৳{cartTotal.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500 font-sans">Delivery ({formData.division})</span>
+                  <span className="text-slate-500 font-sans">
+                    Delivery ({formData.district})
+                  </span>
                   <span className={deliveryFee === 0 ? "text-gold-600 font-medium" : "text-slate-900 font-medium"}>
                     {deliveryFee === 0 ? "Complimentary" : `৳${deliveryFee.toLocaleString()}`}
                   </span>
