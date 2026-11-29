@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { bdLocations, detectLocationFromAddress } from "../data/bdLocations";
-import { createOrder } from "../services/api";
+import { createOrder, validateCoupon } from "../services/api";
 import toast from "react-hot-toast";
 import PageMeta from "../components/PageMeta";
 
@@ -29,6 +29,8 @@ export default function Checkout() {
   const [step, setStep] = useState(1);
   const [paymentMethod, setPaymentMethod] = useState("cod");
   const [autoDetected, setAutoDetected] = useState(false);
+  const [promoInput, setPromoInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
 
   const [formData, setFormData] = useState({
     email: "",
@@ -53,7 +55,20 @@ export default function Checkout() {
 
   const deliveryFee =
     cartTotal >= 3000 ? 0 : formData.district === "Dhaka" ? 80 : 130;
-  const total = cartTotal + deliveryFee;
+  const discount = appliedCoupon?.discountAmount || 0;
+  const total = Math.max(0, cartTotal - discount) + deliveryFee;
+
+  const handleApplyPromo = async () => {
+    if (!promoInput.trim()) return;
+    const res = await validateCoupon(promoInput.trim(), cartTotal);
+    if (res.valid) {
+      setAppliedCoupon(res);
+      toast.success(`Offer ${res.code} applied (-৳${res.discountAmount.toLocaleString()})`);
+    } else {
+      setAppliedCoupon(null);
+      toast.error(res.error || "Invalid offer code");
+    }
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -586,9 +601,38 @@ export default function Checkout() {
                     {deliveryFee === 0 ? "Complimentary" : `৳${deliveryFee.toLocaleString()}`}
                   </span>
                 </div>
+                {discount > 0 && (
+                  <div className="flex justify-between text-emerald-700">
+                    <span className="font-sans">Offer ({appliedCoupon.code})</span>
+                    <span>-৳{discount.toLocaleString()}</span>
+                  </div>
+                )}
                 <div className="border-t border-slate-200 pt-3 flex justify-between font-semibold text-base">
                   <span className="text-slate-900 font-sans">Total</span>
                   <span className="text-slate-900">৳{total.toLocaleString()}</span>
+                </div>
+              </div>
+
+              {/* Promo / Offer Code */}
+              <div className="mt-5 pt-4 border-t border-slate-200">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400 mb-2">
+                  Offer / Promo Code
+                </p>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={promoInput}
+                    onChange={(e) => setPromoInput(e.target.value)}
+                    placeholder="e.g. WELCOME10"
+                    className="flex-1 px-3 py-2 bg-glacier-50 border border-slate-200 rounded-lg text-xs font-tech uppercase focus:outline-none focus:border-gold-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleApplyPromo}
+                    className="px-4 py-2 bg-slate-900 text-white rounded-lg text-[11px] font-semibold uppercase tracking-wider hover:bg-gold-500 transition-colors"
+                  >
+                    Apply
+                  </button>
                 </div>
               </div>
             </div>
