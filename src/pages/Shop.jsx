@@ -13,7 +13,7 @@ import {
   ShoppingCart,
   Zap,
 } from "lucide-react";
-import products as fallbackProducts, { categories } from "../data/products";
+import fallbackProducts, { categories } from "../data/products";
 import ProductCard from "../components/ProductCard";
 import PageMeta from "../components/PageMeta";
 import { ProductCardSkeleton } from "../components/Skeletons";
