@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Mail, Phone, MapPin, Clock, ArrowRight } from "lucide-react";
+import { useSettings } from "../context/SettingsContext";
 
 const socialLinks = [
   {
@@ -52,6 +53,14 @@ const socialLinks = [
 ];
 
 export default function Footer() {
+  const { contact_footer } = useSettings();
+  const cf = contact_footer || {};
+
+  const activeSocials = socialLinks.filter((s) => {
+    const url = cf[s.name.toLowerCase()];
+    return url && url.trim() !== "";
+  });
+
   return (
     <footer className="bg-glacier-100 border-t border-slate-200">
       {/* Newsletter Bar */}
@@ -90,13 +99,15 @@ export default function Footer() {
               </span>
             </Link>
             <p className="text-sm text-slate-600 leading-relaxed mb-6">
-              Modern essentials crafted with enduring materials, quiet precision, and timeless proportion.
+              {cf.brandDesc}
             </p>
             <div className="flex gap-2.5">
-              {socialLinks.map((item) => (
+              {activeSocials.map((item) => (
                 <a
                   key={item.name}
-                  href={item.href}
+                  href={cf[item.name.toLowerCase()] || item.href}
+                  target="_blank"
+                  rel="noreferrer"
                   aria-label={item.name}
                   className={`w-9 h-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center transition-all duration-200 shadow-xs ${item.hoverBg}`}
                 >
@@ -164,23 +175,23 @@ export default function Footer() {
             <div className="space-y-3.5 text-sm text-slate-600">
               <div className="flex items-center gap-3">
                 <Mail className="w-4 h-4 text-gold-500 shrink-0" />
-                <span>support@shopverse.com.bd</span>
+                <span>{cf.email1}</span>
               </div>
               <div className="flex items-center gap-3">
                 <Phone className="w-4 h-4 text-gold-500 shrink-0" />
-                <span>+880 1711-000000</span>
+                <span>{cf.phone1}</span>
               </div>
               <div className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 text-gold-500 shrink-0 mt-0.5" />
                 <span>
-                  House 42, Road 11, Banani
+                  {cf.addressLine1}
                   <br />
-                  Dhaka 1213, Bangladesh
+                  {cf.addressLine2}
                 </span>
               </div>
               <div className="flex items-center gap-3">
                 <Clock className="w-4 h-4 text-gold-500 shrink-0" />
-                <span>Sat–Thu: 10AM – 8PM BST</span>
+                <span>{cf.hoursLine1}</span>
               </div>
             </div>
           </div>
@@ -189,7 +200,7 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="border-t border-slate-200 mt-12 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
           <p className="text-xs text-slate-500">
-            © 2026 ShopVerse. All rights reserved.
+            {cf.copyright}
           </p>
           <div className="flex gap-6 text-xs text-slate-500">
             <Link to="/terms" className="hover:text-slate-900 transition-colors">Terms</Link>

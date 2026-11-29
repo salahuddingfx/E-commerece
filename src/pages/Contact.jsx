@@ -3,31 +3,34 @@ import { Mail, Phone, MapPin, Clock } from "lucide-react";
 import toast from "react-hot-toast";
 import PageMeta from "../components/PageMeta";
 import { submitContact } from "../services/api";
-
-const contactInfo = [
-  {
-    icon: Mail,
-    title: "Email",
-    details: ["support@shopverse.com.bd", "press@shopverse.com.bd"],
-  },
-  {
-    icon: Phone,
-    title: "Telephone",
-    details: ["+880 1711-000000", "Sat–Thu, 10AM–8PM BST"],
-  },
-  {
-    icon: MapPin,
-    title: "Dhaka Flagship Studio",
-    details: ["House 42, Road 11, Banani", "Dhaka 1213, Bangladesh"],
-  },
-  {
-    icon: Clock,
-    title: "Hours",
-    details: ["Sat–Thu: 10AM – 8PM", "Fri: 3PM – 8PM"],
-  },
-];
+import { useSettings } from "../context/SettingsContext";
 
 export default function Contact() {
+  const { contact_footer } = useSettings();
+  const cf = contact_footer || {};
+
+  const contactInfo = [
+    {
+      icon: Mail,
+      title: "Email",
+      details: [cf.email1, cf.email2].filter(Boolean),
+    },
+    {
+      icon: Phone,
+      title: "Telephone",
+      details: [cf.phone1, cf.phone2].filter(Boolean),
+    },
+    {
+      icon: MapPin,
+      title: "Dhaka Flagship Studio",
+      details: [cf.addressLine1, cf.addressLine2].filter(Boolean),
+    },
+    {
+      icon: Clock,
+      title: "Hours",
+      details: [cf.hoursLine1, cf.hoursLine2].filter(Boolean),
+    },
+  ];
   const [form, setForm] = useState({
     name: "",
     email: "",
