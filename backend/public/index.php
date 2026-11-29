@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Database;
+use App\EventBus;
 use App\Seeder;
 use App\UploadHelper;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -120,7 +121,62 @@ function buildTrackingForStatus(string $status): array
 // ==========================================
 
 $app->get('/api/health', function (Request $request, Response $response): Response {
-    return jsonResponse($response, ['status' => 'ok', 'framework' => 'Slim 4', 'db' => 'MySQL']);
+    return jsonResponse($response, ['status' => 'ok', 'framework' => 'Slim 4', 'db' => 'MySQL', 'sse' => true]);
+});
+
+// Server-Sent Events (SSE) live stream
+$app->get('/api/events', function (Request $request, Response $response): Response {
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
+    }
+
+    @ini_set('zlib.output_compression', '0');
+    @set_time_limit(30);
+
+    header('Content-Type: text/event-stream');
+    header('Cache-Control: no-cache');
+    header('Connection: keep-alive');
+    header('Access-Control-Allow-Origin: *');
+    header('X-Accel-Buffering: no');
+
+    $lastState = EventBus::read();
+    echo "event: connected\n";
+    echo 'data: ' . json_encode($lastState) . "\n\n";
+    if (ob_get_level() > 0) {
+        @ob_flush();
+    }
+    flush();
+
+    $start = time();
+    while (time() - $start < 22) {
+        if (connection_aborted()) {
+            break;
+        }
+
+        $current = EventBus::read();
+        if (($current['products_version'] ?? 0) !== ($lastState['products_version'] ?? 0)) {
+            echo "event: products_updated\n";
+            echo 'data: ' . json_encode($current) . "\n\n";
+            if (ob_get_level() > 0) {
+                @ob_flush();
+            }
+            flush();
+        }
+
+        if (($current['orders_version'] ?? 0) !== ($lastState['orders_version'] ?? 0)) {
+            echo "event: orders_updated\n";
+            echo 'data: ' . json_encode($current) . "\n\n";
+            if (ob_get_level() > 0) {
+                @ob_flush();
+            }
+            flush();
+        }
+
+        $lastState = $current;
+        sleep(1);
+    }
+
+    exit;
 });
 
 $app->get('/api/products', function (Request $request, Response $response) use ($pdo): Response {
@@ -204,6 +260,7 @@ $app->post('/api/orders', function (Request $request, Response $response) use ($
             ];
         }
         $pdo->commit();
+        EventBus::bump('orders', $orderCode);
 
         return jsonResponse($response, [
             'order' => [
