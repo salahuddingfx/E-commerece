@@ -22,7 +22,7 @@ import { fetchProducts } from "../services/api";
 import { useSSE } from "../hooks/useSSE";
 import { useSettings } from "../context/SettingsContext";
 
-const heroSlides = [
+const defaultHeroSlides = [
   {
     eyebrow: "Autumn / Winter 2026",
     title: "Quiet Luxury,",
@@ -72,6 +72,8 @@ const heroCategories = [
 
 export default function Home() {
   const [products, setProducts] = useState(fallbackProducts);
+  const { hero_slides, promo_banner } = useSettings();
+  const activeSlides = hero_slides?.length > 0 ? hero_slides : defaultHeroSlides;
 
   useEffect(() => {
     fetchProducts().then(setProducts);
@@ -103,7 +105,7 @@ export default function Home() {
           loop
           className="h-135 md:h-155"
         >
-          {heroSlides.map((slide, idx) => (
+          {activeSlides.map((slide, idx) => (
             <SwiperSlide key={idx}>
               <div className="relative w-full h-full flex items-center">
                 <img
