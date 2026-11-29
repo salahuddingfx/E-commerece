@@ -19,8 +19,8 @@ class Database
 
         $host = getenv('DB_HOST') ?: '127.0.0.1';
         $db   = getenv('DB_NAME') ?: 'shopverse_bd';
-        $user = getenv('DB_USER') ?: '';
-        $pass = getenv('DB_PASS') !== false ? getenv('DB_PASS') : '';
+        $user = getenv('DB_USER') ?: 'root';
+        $pass = getenv('DB_PASS') ?: 'Salah5537';
         $charset = 'utf8mb4';
 
         $dsn = "mysql:host={$host};dbname={$db};charset={$charset}";
