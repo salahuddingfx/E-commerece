@@ -32,6 +32,9 @@
             ['key' => 'dashboard', 'href' => '/admin', 'label' => 'Dashboard'],
             ['key' => 'products', 'href' => '/admin/products', 'label' => 'Products'],
             ['key' => 'orders', 'href' => '/admin/orders', 'label' => 'Orders'],
+            ['key' => 'offers', 'href' => '/admin/offers', 'label' => 'Offers & Coupons'],
+            ['key' => 'settings', 'href' => '/admin/settings', 'label' => 'Site, Hero & Footer'],
+            ['key' => 'about', 'href' => '/admin/about', 'label' => 'About Page CMS'],
             ['key' => 'messages', 'href' => '/admin/messages', 'label' => 'Messages'],
         ];
         foreach ($navItems as $item):

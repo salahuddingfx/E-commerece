@@ -22,6 +22,7 @@ class EventBus
             $initial = [
                 'products_version' => 1,
                 'orders_version' => 1,
+                'settings_version' => 1,
                 'last_order' => null,
             ];
             file_put_contents($file, json_encode($initial), LOCK_EX);
@@ -31,6 +32,7 @@ class EventBus
         return json_decode($raw ?: '{}', true) ?: [
             'products_version' => 1,
             'orders_version' => 1,
+            'settings_version' => 1,
             'last_order' => null,
         ];
     }
@@ -45,6 +47,8 @@ class EventBus
             if ($meta !== null) {
                 $state['last_order'] = $meta;
             }
+        } elseif ($channel === 'settings') {
+            $state['settings_version'] = (int) ($state['settings_version'] ?? 1) + 1;
         }
         file_put_contents(self::stateFile(), json_encode($state), LOCK_EX);
     }

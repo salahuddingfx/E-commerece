@@ -74,3 +74,28 @@ export async function submitContact(payload) {
     return false;
   }
 }
+
+export async function fetchSettings() {
+  try {
+    const res = await fetch(`${API_BASE}/api/settings`);
+    if (!res.ok) throw new Error("API unavailable");
+    const data = await res.json();
+    return data.settings || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function validateCoupon(code, subtotal) {
+  try {
+    const res = await fetch(`${API_BASE}/api/coupons/validate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code, subtotal }),
+    });
+    const data = await res.json();
+    return data;
+  } catch {
+    return { valid: false, error: "Could not validate promo code" };
+  }
+}

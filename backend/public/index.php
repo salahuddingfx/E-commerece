@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Database;
 use App\EventBus;
 use App\Seeder;
+use App\SettingsSeeder;
 use App\UploadHelper;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -26,6 +27,7 @@ if (PHP_SAPI === 'cli-server') {
 
 $pdo = Database::connect();
 Seeder::run($pdo);
+SettingsSeeder::run($pdo);
 
 $app = AppFactory::create();
 $app->addBodyParsingMiddleware();
@@ -172,6 +174,15 @@ $app->get('/api/events', function (Request $request, Response $response): Respon
             flush();
         }
 
+        if (($current['settings_version'] ?? 0) !== ($lastState['settings_version'] ?? 0)) {
+            echo "event: settings_updated\n";
+            echo 'data: ' . json_encode($current) . "\n\n";
+            if (ob_get_level() > 0) {
+                @ob_flush();
+            }
+            flush();
+        }
+
         $lastState = $current;
         sleep(1);
     }
@@ -198,6 +209,46 @@ $app->get('/api/products/{id}', function (Request $request, Response $response, 
 $app->get('/api/reviews', function (Request $request, Response $response) use ($pdo): Response {
     $rows = $pdo->query('SELECT * FROM reviews ORDER BY id DESC')->fetchAll();
     return jsonResponse($response, ['reviews' => $rows]);
+});
+
+$app->get('/api/settings', function (Request $request, Response $response) use ($pdo): Response {
+    $rows = $pdo->query('SELECT setting_key, setting_value FROM site_settings')->fetchAll();
+    $settings = [];
+    foreach ($rows as $r) {
+        $settings[$r['setting_key']] = json_decode($r['setting_value'], true);
+    }
+    $coupons = $pdo->query('SELECT id, code, discount_type, discount_value, min_order FROM coupons WHERE active = 1 ORDER BY id DESC')->fetchAll();
+    $settings['active_coupons'] = $coupons;
+    return jsonResponse($response, ['settings' => $settings]);
+});
+
+$app->post('/api/coupons/validate', function (Request $request, Response $response) use ($pdo): Response {
+    $data = $request->getParsedBody() ?: json_decode((string) $request->getBody(), true) ?: [];
+    $code = strtoupper(trim((string) ($data['code'] ?? '')));
+    $subtotal = (int) ($data['subtotal'] ?? 0);
+
+    $stmt = $pdo->prepare('SELECT * FROM coupons WHERE UPPER(code) = ? AND active = 1');
+    $stmt->execute([$code]);
+    $coupon = $stmt->fetch();
+
+    if (!$coupon) {
+        return jsonResponse($response, ['valid' => false, 'error' => 'Invalid or expired promo code'], 404);
+    }
+    if ($subtotal < (int) $coupon['min_order']) {
+        return jsonResponse($response, ['valid' => false, 'error' => 'Minimum order ৳' . number_format((int) $coupon['min_order']) . ' required'], 400);
+    }
+
+    $discount = $coupon['discount_type'] === 'percent'
+        ? (int) round(($subtotal * (int) $coupon['discount_value']) / 100)
+        : (int) $coupon['discount_value'];
+
+    return jsonResponse($response, [
+        'valid' => true,
+        'code' => $coupon['code'],
+        'discountType' => $coupon['discount_type'],
+        'discountValue' => (int) $coupon['discount_value'],
+        'discountAmount' => min($discount, $subtotal),
+    ]);
 });
 
 $app->post('/api/orders', function (Request $request, Response $response) use ($pdo): Response {
@@ -556,6 +607,214 @@ $app->group('/admin', function ($group) use ($pdo, $renderer) {
             'page' => 'messages',
             'messages' => $messages,
         ]);
+    });
+
+    // Site Settings, Marquee, Hero Slides, Promo Banner, Footer & Contact CMS
+    $group->get('/settings', function (Request $request, Response $response) use ($pdo, $renderer): Response {
+        $rows = $pdo->query('SELECT setting_key, setting_value FROM site_settings')->fetchAll();
+        $settings = [];
+        foreach ($rows as $r) {
+            $settings[$r['setting_key']] = json_decode($r['setting_value'], true);
+        }
+        return $renderer->render($response, 'admin/settings.php', [
+            'page' => 'settings',
+            'settings' => $settings,
+            'flash' => $_SESSION['flash'] ?? null,
+        ]);
+    });
+
+    $group->post('/settings', function (Request $request, Response $response) use ($pdo): Response {
+        $data = (array) $request->getParsedBody();
+        $files = $request->getUploadedFiles();
+
+        $saveSetting = $pdo->prepare('INSERT INTO site_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)');
+
+        // 1. Marquee
+        $marqueeItems = array_values(array_filter(array_map('trim', explode("\n", (string) ($data['marquee_items'] ?? '')))));
+        $saveSetting->execute(['marquee', json_encode([
+            'enabled' => !empty($data['marquee_enabled']),
+            'items' => $marqueeItems ?: ['Complimentary delivery nationwide on orders over ৳3,000'],
+        ], JSON_UNESCAPED_UNICODE)]);
+
+        // 2. Hero Slides
+        $slides = [];
+        $slideCount = count((array) ($data['slide_title'] ?? []));
+        for ($i = 0; $i < $slideCount; $i++) {
+            $title = trim((string) ($data['slide_title'][$i] ?? ''));
+            if ($title === '') continue;
+            $img = trim((string) ($data['slide_image'][$i] ?? ''));
+            if (!empty($files['slide_file'][$i])) {
+                $uploaded = UploadHelper::saveImage($files['slide_file'][$i], __DIR__ . '/uploads');
+                if ($uploaded) $img = $uploaded;
+            }
+            $slides[] = [
+                'eyebrow' => trim((string) ($data['slide_eyebrow'][$i] ?? '')),
+                'title' => $title,
+                'highlight' => trim((string) ($data['slide_highlight'][$i] ?? '')),
+                'desc' => trim((string) ($data['slide_desc'][$i] ?? '')),
+                'image' => $img ?: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1600',
+                'ctaText' => trim((string) ($data['slide_cta_text'][$i] ?? 'Explore')),
+                'ctaLink' => trim((string) ($data['slide_cta_link'][$i] ?? '/shop')),
+            ];
+        }
+        $saveSetting->execute(['hero_slides', json_encode($slides, JSON_UNESCAPED_UNICODE)]);
+
+        // 3. Promo Offer Banner
+        $promoImg = trim((string) ($data['promo_image'] ?? ''));
+        if (!empty($files['promo_file'])) {
+            $uploaded = UploadHelper::saveImage($files['promo_file'], __DIR__ . '/uploads');
+            if ($uploaded) $promoImg = $uploaded;
+        }
+        $saveSetting->execute(['promo_banner', json_encode([
+            'enabled' => !empty($data['promo_enabled']),
+            'eyebrow' => trim((string) ($data['promo_eyebrow'] ?? '')),
+            'title' => trim((string) ($data['promo_title'] ?? '')),
+            'highlight' => trim((string) ($data['promo_highlight'] ?? '')),
+            'desc' => trim((string) ($data['promo_desc'] ?? '')),
+            'image' => $promoImg ?: 'https://images.unsplash.com/photo-1483985988635-76728e1935b8?w=1000',
+            'ctaText' => trim((string) ($data['promo_cta_text'] ?? 'Shop Now')),
+            'ctaLink' => trim((string) ($data['promo_cta_link'] ?? '/shop')),
+        ], JSON_UNESCAPED_UNICODE)]);
+
+        // 4. Footer, Contact & Social Media
+        $saveSetting->execute(['contact_footer', json_encode([
+            'brandDesc' => trim((string) ($data['brand_desc'] ?? '')),
+            'email1' => trim((string) ($data['email1'] ?? '')),
+            'email2' => trim((string) ($data['email2'] ?? '')),
+            'phone1' => trim((string) ($data['phone1'] ?? '')),
+            'phone2' => trim((string) ($data['phone2'] ?? '')),
+            'addressLine1' => trim((string) ($data['address_line1'] ?? '')),
+            'addressLine2' => trim((string) ($data['address_line2'] ?? '')),
+            'hoursLine1' => trim((string) ($data['hours_line1'] ?? '')),
+            'hoursLine2' => trim((string) ($data['hours_line2'] ?? '')),
+            'copyright' => trim((string) ($data['copyright'] ?? '')),
+            'facebook' => trim((string) ($data['facebook'] ?? '')),
+            'instagram' => trim((string) ($data['instagram'] ?? '')),
+            'twitter' => trim((string) ($data['twitter'] ?? '')),
+            'youtube' => trim((string) ($data['youtube'] ?? '')),
+        ], JSON_UNESCAPED_UNICODE)]);
+
+        $_SESSION['flash'] = 'Site settings updated & pushed live!';
+        EventBus::bump('settings');
+        return $response->withHeader('Location', '/admin/settings')->withStatus(302);
+    });
+
+    // About Page CMS
+    $group->get('/about', function (Request $request, Response $response) use ($pdo, $renderer): Response {
+        $raw = $pdo->query("SELECT setting_value FROM site_settings WHERE setting_key = 'about_page'")->fetchColumn();
+        $about = json_decode((string) $raw, true) ?: [];
+        return $renderer->render($response, 'admin/about.php', [
+            'page' => 'about',
+            'about' => $about,
+            'flash' => $_SESSION['flash'] ?? null,
+        ]);
+    });
+
+    $group->post('/about', function (Request $request, Response $response) use ($pdo): Response {
+        $data = (array) $request->getParsedBody();
+        $files = $request->getUploadedFiles();
+
+        $storyImg = trim((string) ($data['story_image'] ?? ''));
+        if (!empty($files['story_file'])) {
+            $uploaded = UploadHelper::saveImage($files['story_file'], __DIR__ . '/uploads');
+            if ($uploaded) $storyImg = $uploaded;
+        }
+
+        $stats = [];
+        for ($i = 0; $i < 4; $i++) {
+            $stats[] = [
+                'value' => trim((string) ($data['stat_value'][$i] ?? '')),
+                'label' => trim((string) ($data['stat_label'][$i] ?? '')),
+            ];
+        }
+
+        $values = [];
+        for ($i = 0; $i < 4; $i++) {
+            $values[] = [
+                'title' => trim((string) ($data['val_title'][$i] ?? '')),
+                'desc' => trim((string) ($data['val_desc'][$i] ?? '')),
+            ];
+        }
+
+        $team = [];
+        $teamCount = count((array) ($data['team_name'] ?? []));
+        for ($i = 0; $i < $teamCount; $i++) {
+            $tImg = trim((string) ($data['team_image'][$i] ?? ''));
+            if (!empty($files['team_file'][$i])) {
+                $uploaded = UploadHelper::saveImage($files['team_file'][$i], __DIR__ . '/uploads');
+                if ($uploaded) $tImg = $uploaded;
+            }
+            $team[] = [
+                'name' => trim((string) ($data['team_name'][$i] ?? '')),
+                'role' => trim((string) ($data['team_role'][$i] ?? '')),
+                'image' => $tImg,
+            ];
+        }
+
+        $aboutPayload = [
+            'eyebrow' => trim((string) ($data['eyebrow'] ?? '')),
+            'title' => trim((string) ($data['title'] ?? '')),
+            'subtitle' => trim((string) ($data['subtitle'] ?? '')),
+            'storyLabel' => trim((string) ($data['story_label'] ?? '')),
+            'storyTitle' => trim((string) ($data['story_title'] ?? '')),
+            'storyP1' => trim((string) ($data['story_p1'] ?? '')),
+            'storyP2' => trim((string) ($data['story_p2'] ?? '')),
+            'storyP3' => trim((string) ($data['story_p3'] ?? '')),
+            'storyImage' => $storyImg,
+            'stats' => $stats,
+            'values' => $values,
+            'team' => $team,
+        ];
+
+        $stmt = $pdo->prepare('INSERT INTO site_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)');
+        $stmt->execute(['about_page', json_encode($aboutPayload, JSON_UNESCAPED_UNICODE)]);
+
+        $_SESSION['flash'] = 'About page updated & pushed live!';
+        EventBus::bump('settings');
+        return $response->withHeader('Location', '/admin/about')->withStatus(302);
+    });
+
+    // Offers & Coupons Management
+    $group->get('/offers', function (Request $request, Response $response) use ($pdo, $renderer): Response {
+        $coupons = $pdo->query('SELECT * FROM coupons ORDER BY id DESC')->fetchAll();
+        return $renderer->render($response, 'admin/offers.php', [
+            'page' => 'offers',
+            'coupons' => $coupons,
+            'flash' => $_SESSION['flash'] ?? null,
+        ]);
+    });
+
+    $group->post('/offers/create', function (Request $request, Response $response) use ($pdo): Response {
+        $data = (array) $request->getParsedBody();
+        $code = strtoupper(trim((string) ($data['code'] ?? '')));
+        if ($code !== '') {
+            $stmt = $pdo->prepare('INSERT INTO coupons (code, discount_type, discount_value, min_order, active) VALUES (?, ?, ?, ?, 1) ON DUPLICATE KEY UPDATE discount_type = VALUES(discount_type), discount_value = VALUES(discount_value), min_order = VALUES(min_order), active = 1');
+            $stmt->execute([
+                $code,
+                ($data['discount_type'] ?? 'percent') === 'fixed' ? 'fixed' : 'percent',
+                (int) ($data['discount_value'] ?? 10),
+                (int) ($data['min_order'] ?? 0),
+            ]);
+            $_SESSION['flash'] = "Offer code {$code} saved!";
+            EventBus::bump('settings');
+        }
+        return $response->withHeader('Location', '/admin/offers')->withStatus(302);
+    });
+
+    $group->post('/offers/toggle/{id}', function (Request $request, Response $response, array $args) use ($pdo): Response {
+        $stmt = $pdo->prepare('UPDATE coupons SET active = 1 - active WHERE id = ?');
+        $stmt->execute([(int) $args['id']]);
+        $_SESSION['flash'] = 'Offer status updated.';
+        EventBus::bump('settings');
+        return $response->withHeader('Location', '/admin/offers')->withStatus(302);
+    });
+
+    $group->post('/offers/delete/{id}', function (Request $request, Response $response, array $args) use ($pdo): Response {
+        $stmt = $pdo->prepare('DELETE FROM coupons WHERE id = ?');
+        $stmt->execute([(int) $args['id']]);
+        $_SESSION['flash'] = 'Offer deleted.';
+        EventBus::bump('settings');
+        return $response->withHeader('Location', '/admin/offers')->withStatus(302);
     });
 })->add($requireAdmin);
 
