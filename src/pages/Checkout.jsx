@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Lock, Truck, Check, ShoppingBag, Banknote, Smartphone, CreditCard } from "lucide-react";
+import { Lock, Truck, Check, ShoppingCart, Banknote, Smartphone, CreditCard } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import toast from "react-hot-toast";
 
@@ -96,8 +96,8 @@ export default function Checkout() {
     return (
       <div className="min-h-screen bg-glacier-50 text-slate-900 flex items-center justify-center">
         <div className="text-center">
-          <ShoppingBag className="w-10 h-10 text-slate-300 mx-auto mb-4" />
-          <h2 className="font-editorial text-3xl font-semibold mb-3">Your bag is empty</h2>
+          <ShoppingCart className="w-10 h-10 text-slate-300 mx-auto mb-4" />
+          <h2 className="font-editorial text-3xl font-semibold mb-3">Your cart is empty</h2>
           <Link to="/shop" className="text-xs uppercase tracking-[0.14em] text-gold-600 hover:underline font-semibold">
             Continue Shopping
           </Link>

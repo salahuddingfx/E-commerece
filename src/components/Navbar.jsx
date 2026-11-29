@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { ShoppingBag, Menu, X, Search, Truck } from "lucide-react";
+import { ShoppingCart, Menu, X, Search, Truck } from "lucide-react";
 import { useCart } from "../context/CartContext";
 
 export default function Navbar() {
@@ -133,15 +133,15 @@ export default function Navbar() {
                 </span>
               </Link>
 
-              {/* Shopping Bag Pill */}
+              {/* Shopping Cart Pill */}
               <Link
                 to="/cart"
-                aria-label="Shopping Bag"
+                aria-label="Shopping Cart"
                 className="relative flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-slate-900 text-white hover:bg-gold-500 transition-colors"
               >
-                <ShoppingBag className="w-4 h-4" strokeWidth={1.75} />
+                <ShoppingCart className="w-4 h-4" strokeWidth={1.75} />
                 <span className="hidden sm:inline text-[11px] font-semibold tracking-[0.14em] uppercase">
-                  Bag
+                  Cart
                 </span>
                 {cartCount > 0 && (
                   <span className="min-w-[18px] h-[18px] px-1 bg-gold-300 text-slate-900 text-[10px] rounded-full flex items-center justify-center font-tech font-bold tabular-nums">

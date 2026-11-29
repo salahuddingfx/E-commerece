@@ -1,14 +1,16 @@
 import { useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import {
   Star,
   Heart,
-  ShoppingBag,
+  ShoppingCart,
+  Zap,
   Truck,
   RefreshCw,
   ShieldCheck,
   Minus,
   Plus,
+  CheckCircle2,
 } from "lucide-react";
 import products from "../data/products";
 import ProductCard from "../components/ProductCard";
@@ -18,7 +20,8 @@ import toast from "react-hot-toast";
 export default function ProductDetail() {
   const { id } = useParams();
   const product = products.find((p) => p.id === parseInt(id));
-  const { dispatch } = useCart();
+  const { items, dispatch } = useCart();
+  const navigate = useNavigate();
 
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
@@ -43,6 +46,10 @@ export default function ProductDetail() {
     .filter((p) => p.category === product.category && p.id !== product.id)
     .slice(0, 4);
 
+  const qtyInCart = items
+    .filter((item) => item.id === product.id)
+    .reduce((sum, item) => sum + item.quantity, 0);
+
   const handleAddToCart = () => {
     dispatch({
       type: "ADD_TO_CART",
@@ -56,7 +63,23 @@ export default function ProductDetail() {
         quantity,
       },
     });
-    toast.success(`${product.name} added to bag`);
+    toast.success(`${product.name} added to cart`);
+  };
+
+  const handleBuyNow = () => {
+    dispatch({
+      type: "ADD_TO_CART",
+      payload: {
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        image: product.image,
+        selectedSize: selectedSize || product.sizes[0],
+        selectedColor: selectedColor || product.colors[0],
+        quantity,
+      },
+    });
+    navigate("/checkout");
   };
 
   return (
@@ -216,14 +239,43 @@ export default function ProductDetail() {
               </div>
             </div>
 
+            {/* In-Cart Live Status Banner */}
+            {qtyInCart > 0 && (
+              <div className="mb-6 flex items-center justify-between gap-3 px-4 py-3 rounded-lg bg-gold-50 border border-gold-300">
+                <div className="flex items-center gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-gold-600 shrink-0" />
+                  <p className="text-xs font-medium text-slate-900">
+                    You already have{" "}
+                    <span className="font-tech font-bold text-gold-600">
+                      {qtyInCart} {qtyInCart === 1 ? "piece" : "pieces"}
+                    </span>{" "}
+                    of this item in your cart.
+                  </p>
+                </div>
+                <Link
+                  to="/cart"
+                  className="font-tech text-[11px] font-semibold uppercase tracking-wider text-slate-900 hover:text-gold-600 underline shrink-0"
+                >
+                  View Cart →
+                </Link>
+              </div>
+            )}
+
             {/* Actions */}
-            <div className="flex gap-3 mb-8">
+            <div className="flex flex-wrap gap-3 mb-8">
               <button
                 onClick={handleAddToCart}
-                className="flex-1 flex items-center justify-center gap-2 bg-slate-900 text-white py-3.5 rounded-lg text-xs font-semibold uppercase tracking-[0.14em] hover:bg-gold-500 transition-colors"
+                className="flex-1 min-w-[160px] flex items-center justify-center gap-2 border border-slate-900 bg-white text-slate-900 py-3.5 rounded-lg text-xs font-semibold uppercase tracking-[0.14em] hover:bg-glacier-50 transition-colors"
               >
-                <ShoppingBag className="w-4 h-4" />
-                Add to Bag
+                <ShoppingCart className="w-4 h-4" />
+                Add to Cart
+              </button>
+              <button
+                onClick={handleBuyNow}
+                className="flex-1 min-w-[160px] flex items-center justify-center gap-2 bg-slate-900 text-white py-3.5 rounded-lg text-xs font-semibold uppercase tracking-[0.14em] hover:bg-gold-500 transition-colors"
+              >
+                <Zap className="w-4 h-4" />
+                Order Now
               </button>
               <button
                 aria-label="Save to wishlist"

@@ -2,7 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import {
   CheckCircle2,
   Truck,
-  ShoppingBag,
+  ShoppingCart,
   ArrowRight,
 } from "lucide-react";
 
@@ -88,7 +88,7 @@ export default function OrderSuccess() {
               to="/shop"
               className="inline-flex items-center justify-center gap-2 border border-slate-200 bg-white text-slate-900 px-7 py-3.5 rounded-lg text-xs font-semibold uppercase tracking-[0.14em] hover:border-slate-400 transition-colors"
             >
-              <ShoppingBag className="w-4 h-4" />
+              <ShoppingCart className="w-4 h-4" />
               Continue Shopping
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>

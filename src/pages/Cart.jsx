@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Minus, Plus, Trash2, ArrowRight, ShoppingBag } from "lucide-react";
+import { Minus, Plus, Trash2, ArrowRight, ShoppingCart } from "lucide-react";
 import { useCart } from "../context/CartContext";
 
 export default function Cart() {
@@ -10,10 +10,10 @@ export default function Cart() {
       <div className="min-h-screen bg-glacier-50 text-slate-900 flex items-center justify-center">
         <div className="text-center px-4">
           <div className="w-16 h-16 mx-auto mb-6 rounded-xl bg-white border border-slate-200 flex items-center justify-center shadow-xs">
-            <ShoppingBag className="w-7 h-7 text-gold-500" strokeWidth={1.5} />
+            <ShoppingCart className="w-7 h-7 text-gold-500" strokeWidth={1.5} />
           </div>
-          <h2 className="font-editorial text-3xl font-semibold text-slate-900 mb-2">Your bag is empty</h2>
-          <p className="text-sm text-slate-500 mb-8">Explore our collections to add pieces to your bag.</p>
+          <h2 className="font-editorial text-3xl font-semibold text-slate-900 mb-2">Your cart is empty</h2>
+          <p className="text-sm text-slate-500 mb-8">Explore our collections to add pieces to your cart.</p>
           <Link
             to="/shop"
             className="inline-flex items-center gap-2 bg-slate-900 text-white px-7 py-3.5 rounded-lg text-xs font-semibold uppercase tracking-[0.14em] hover:bg-gold-500 transition-colors"
@@ -32,7 +32,7 @@ export default function Cart() {
     <div className="min-h-screen bg-glacier-50 text-slate-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <h1 className="font-editorial text-3xl md:text-4xl font-semibold text-slate-900 mb-8">
-          Shopping Bag
+          Shopping Cart
         </h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -112,7 +112,7 @@ export default function Cart() {
               onClick={() => dispatch({ type: "CLEAR_CART" })}
               className="text-xs uppercase tracking-[0.12em] text-slate-500 hover:text-red-500 transition-colors"
             >
-              Clear Bag
+              Clear Cart
             </button>
           </div>
 

@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { useSearchParams, Link } from "react-router-dom";
+import { useSearchParams, Link, useNavigate } from "react-router-dom";
 import {
   Search,
   SlidersHorizontal,
@@ -10,7 +10,8 @@ import {
   ChevronLeft,
   ChevronRight,
   RotateCcw,
-  Plus,
+  ShoppingCart,
+  Zap,
 } from "lucide-react";
 import products, { categories } from "../data/products";
 import ProductCard from "../components/ProductCard";
@@ -38,6 +39,7 @@ export default function Shop() {
   const initialCategory = searchParams.get("category") || "All";
   const initialSearch = searchParams.get("search") || "";
   const { dispatch } = useCart();
+  const navigate = useNavigate();
 
   const [search, setSearch] = useState(initialSearch);
   const [category, setCategory] = useState(initialCategory);
@@ -489,27 +491,50 @@ export default function Shop() {
                           </span>
                         )}
                       </div>
-                      <button
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          dispatch({
-                            type: "ADD_TO_CART",
-                            payload: {
-                              id: product.id,
-                              name: product.name,
-                              price: product.price,
-                              image: product.image,
-                              selectedSize: product.sizes[0],
-                              selectedColor: product.colors[0],
-                            },
-                          });
-                          toast.success(`${product.name} added to bag`);
-                        }}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 text-white rounded-lg text-xs font-semibold uppercase tracking-[0.12em] hover:bg-gold-500 transition-colors"
-                      >
-                        <Plus className="w-3.5 h-3.5" /> Add to Bag
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            dispatch({
+                              type: "ADD_TO_CART",
+                              payload: {
+                                id: product.id,
+                                name: product.name,
+                                price: product.price,
+                                image: product.image,
+                                selectedSize: product.sizes[0],
+                                selectedColor: product.colors[0],
+                              },
+                            });
+                            toast.success(`${product.name} added to cart`);
+                          }}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-slate-900 bg-white text-slate-900 rounded-lg text-xs font-semibold uppercase tracking-[0.1em] hover:bg-glacier-50 transition-colors"
+                        >
+                          <ShoppingCart className="w-3.5 h-3.5" /> Add
+                        </button>
+                        <button
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            dispatch({
+                              type: "ADD_TO_CART",
+                              payload: {
+                                id: product.id,
+                                name: product.name,
+                                price: product.price,
+                                image: product.image,
+                                selectedSize: product.sizes[0],
+                                selectedColor: product.colors[0],
+                              },
+                            });
+                            navigate("/checkout");
+                          }}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 text-white rounded-lg text-xs font-semibold uppercase tracking-[0.1em] hover:bg-gold-500 transition-colors"
+                        >
+                          <Zap className="w-3.5 h-3.5" /> Order Now
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </Link>

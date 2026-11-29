@@ -1,10 +1,15 @@
-import { Link } from "react-router-dom";
-import { Plus, Star } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { ShoppingCart, Star, Zap } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import toast from "react-hot-toast";
 
 export default function ProductCard({ product }) {
-  const { dispatch } = useCart();
+  const { items, dispatch } = useCart();
+  const navigate = useNavigate();
+
+  const qtyInCart = items
+    .filter((item) => item.id === product.id)
+    .reduce((sum, item) => sum + item.quantity, 0);
 
   const handleAddToCart = (e) => {
     e.preventDefault();
@@ -20,7 +25,24 @@ export default function ProductCard({ product }) {
         selectedColor: product.colors[0],
       },
     });
-    toast.success(`${product.name} added to bag`);
+    toast.success(`${product.name} added to cart`);
+  };
+
+  const handleOrderNow = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dispatch({
+      type: "ADD_TO_CART",
+      payload: {
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        image: product.image,
+        selectedSize: product.sizes[0],
+        selectedColor: product.colors[0],
+      },
+    });
+    navigate("/checkout");
   };
 
   const discount = product.originalPrice
@@ -47,6 +69,11 @@ export default function ProductCard({ product }) {
               {product.badge}
             </span>
           )}
+          {qtyInCart > 0 && (
+            <span className="font-tech px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] bg-gold-400 text-slate-900 rounded shadow-xs">
+              {qtyInCart} in cart
+            </span>
+          )}
         </div>
 
         {discount > 0 && (
@@ -55,14 +82,21 @@ export default function ProductCard({ product }) {
           </span>
         )}
 
-        {/* Quick Add Slide-Up Bar */}
-        <div className="absolute inset-x-3 bottom-3 translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
+        {/* Quick Add + Direct Order Bar */}
+        <div className="absolute inset-x-3 bottom-3 translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 flex gap-2">
           <button
             onClick={handleAddToCart}
-            className="w-full py-2.5 px-4 bg-slate-900/95 hover:bg-gold-500 text-white backdrop-blur-md rounded-lg text-xs font-semibold uppercase tracking-[0.12em] flex items-center justify-center gap-1.5 transition-colors shadow-md"
+            className="flex-1 py-2.5 px-3 bg-white/95 hover:bg-slate-900 text-slate-900 hover:text-white backdrop-blur-md border border-slate-200 hover:border-slate-900 rounded-lg text-[11px] font-semibold uppercase tracking-[0.1em] flex items-center justify-center gap-1.5 transition-colors shadow-md"
           >
-            <Plus className="w-3.5 h-3.5" />
-            Quick Add
+            <ShoppingCart className="w-3.5 h-3.5" />
+            Add
+          </button>
+          <button
+            onClick={handleOrderNow}
+            className="flex-1 py-2.5 px-3 bg-slate-900/95 hover:bg-gold-500 text-white backdrop-blur-md rounded-lg text-[11px] font-semibold uppercase tracking-[0.1em] flex items-center justify-center gap-1.5 transition-colors shadow-md"
+          >
+            <Zap className="w-3.5 h-3.5" />
+            Order Now
           </button>
         </div>
       </div>
