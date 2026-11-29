@@ -9,25 +9,44 @@ import {
   Phone,
   Hash,
   PackageX,
+  Calendar,
+  ChevronRight,
 } from "lucide-react";
 
 const demoOrders = [
   {
     id: "SV-DEMO123",
     phone: "01700000000",
-    date: "2026-11-20",
+    date: "2026-11-28",
     status: "shipped",
     estimatedDelivery: "Nov 30, 2026",
+    total: "7,570",
     items: [
       { name: "Classic White Sneakers", qty: 1, price: 4990 },
       { name: "Organic Cotton T-Shirt", qty: 2, price: 1290 },
     ],
     tracking: [
-      { step: "Order Placed", date: "Nov 20, 2026", done: true },
-      { step: "Processing", date: "Nov 21, 2026", done: true },
-      { step: "Shipped", date: "Nov 22, 2026", done: true },
-      { step: "Out for Delivery", date: "Nov 29, 2026", done: false },
+      { step: "Order Placed", date: "Nov 28, 2026", done: true },
+      { step: "Confirmed & Packing", date: "Nov 28, 2026", done: true },
+      { step: "Handed to Courier", date: "Nov 29, 2026", done: true },
+      { step: "Out for Delivery", date: "Nov 30, 2026", done: false },
       { step: "Delivered", date: "—", done: false },
+    ],
+  },
+  {
+    id: "SV-DEMO120",
+    phone: "01700000000",
+    date: "2026-11-24",
+    status: "delivered",
+    estimatedDelivery: "Delivered Nov 26, 2026",
+    total: "6,800",
+    items: [{ name: "Leather Crossbody Bag", qty: 1, price: 6800 }],
+    tracking: [
+      { step: "Order Placed", date: "Nov 24, 2026", done: true },
+      { step: "Confirmed & Packing", date: "Nov 24, 2026", done: true },
+      { step: "Handed to Courier", date: "Nov 25, 2026", done: true },
+      { step: "Out for Delivery", date: "Nov 26, 2026", done: true },
+      { step: "Delivered", date: "Nov 26, 2026", done: true },
     ],
   },
 ];
@@ -38,23 +57,22 @@ export default function TrackOrder() {
 
   const [trackMode, setTrackMode] = useState("orderId");
   const [query, setQuery] = useState(initialOrderId);
-  const [matchedOrder, setMatchedOrder] = useState(null);
+  const [matchedOrders, setMatchedOrders] = useState([]);
+  const [selectedOrderId, setSelectedOrderId] = useState("");
   const [searched, setSearched] = useState(false);
 
-  const findOrder = (mode, value) => {
+  const findOrders = (mode, value) => {
     const clean = value.trim();
-    if (!clean) return null;
+    if (!clean) return [];
     const savedOrders = JSON.parse(localStorage.getItem("orders") || "[]");
     const allOrders = [...savedOrders, ...demoOrders];
 
     if (mode === "orderId") {
-      return allOrders.find((o) => o.id.toUpperCase() === clean.toUpperCase()) || null;
+      return allOrders.filter((o) => o.id.toUpperCase() === clean.toUpperCase());
     } else {
       const normalized = clean.replace(/[\s\-()]/g, "");
-      return (
-        allOrders.find(
-          (o) => o.phone && o.phone.replace(/[\s\-()]/g, "") === normalized
-        ) || null
+      return allOrders.filter(
+        (o) => o.phone && o.phone.replace(/[\s\-()]/g, "") === normalized
       );
     }
   };
@@ -63,7 +81,9 @@ export default function TrackOrder() {
     if (initialOrderId) {
       setTrackMode("orderId");
       setQuery(initialOrderId);
-      setMatchedOrder(findOrder("orderId", initialOrderId));
+      const found = findOrders("orderId", initialOrderId);
+      setMatchedOrders(found);
+      setSelectedOrderId(found[0]?.id || "");
       setSearched(true);
     }
   }, [initialOrderId]);
@@ -71,25 +91,36 @@ export default function TrackOrder() {
   const handleSearch = (e) => {
     e.preventDefault();
     if (!query.trim()) return;
-    setMatchedOrder(findOrder(trackMode, query));
+    const found = findOrders(trackMode, query);
+    setMatchedOrders(found);
+    setSelectedOrderId(found[0]?.id || "");
     setSearched(true);
   };
 
+  const activeOrder =
+    matchedOrders.find((o) => o.id === selectedOrderId) || matchedOrders[0] || null;
+
   const stepIcons = [ClipboardCheck, Package, Truck, Truck, Check];
+
+  const getOrderTotal = (order) => {
+    if (order.total) return order.total;
+    const sum = order.items.reduce((acc, item) => acc + item.price * item.qty, 0);
+    return sum.toLocaleString();
+  };
 
   return (
     <div className="min-h-screen bg-glacier-50 text-slate-900">
       {/* Header */}
       <section className="bg-white border-b border-slate-200 py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-gold-600 mb-2">
+          <p className="font-tech text-[11px] font-semibold uppercase tracking-[0.22em] text-gold-600 mb-2">
             Shipment Status
           </p>
-          <h1 className="font-editorial text-4xl md:text-5xl font-semibold text-slate-900 mb-3">
+          <h1 className="font-editorial text-4xl md:text-5xl font-bold text-slate-900 mb-3">
             Track Your Order
           </h1>
           <p className="text-slate-500 text-sm max-w-md mx-auto">
-            Locate your shipment using either your <span className="text-slate-900 font-medium">Order ID</span> or <span className="text-slate-900 font-medium">Phone Number</span>.
+            Locate a single parcel by <span className="text-slate-900 font-medium">Order ID</span> or view your complete order history by <span className="text-slate-900 font-medium">Phone Number</span>.
           </p>
         </div>
       </section>
@@ -103,6 +134,7 @@ export default function TrackOrder() {
               onClick={() => {
                 setTrackMode("orderId");
                 setQuery("");
+                setMatchedOrders([]);
                 setSearched(false);
               }}
               className={`flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2.5 rounded-md text-[11px] sm:text-xs font-semibold uppercase tracking-[0.08em] sm:tracking-[0.1em] transition-colors ${
@@ -119,6 +151,7 @@ export default function TrackOrder() {
               onClick={() => {
                 setTrackMode("phone");
                 setQuery("");
+                setMatchedOrders([]);
                 setSearched(false);
               }}
               className={`flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2.5 rounded-md text-[11px] sm:text-xs font-semibold uppercase tracking-[0.08em] sm:tracking-[0.1em] transition-colors ${
@@ -135,7 +168,7 @@ export default function TrackOrder() {
 
         {/* Search Form */}
         <form onSubmit={handleSearch} className="mb-10">
-          <div className="flex gap-3">
+          <div className="flex gap-2.5 sm:gap-3">
             <div className="relative flex-1">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
               <input
@@ -152,45 +185,123 @@ export default function TrackOrder() {
             </div>
             <button
               type="submit"
-              className="px-7 bg-slate-900 text-white rounded-lg text-xs font-semibold uppercase tracking-[0.14em] hover:bg-gold-500 transition-colors"
+              className="px-5 sm:px-7 bg-slate-900 text-white rounded-lg text-xs font-semibold uppercase tracking-[0.14em] hover:bg-gold-500 transition-colors shrink-0"
             >
               Track
             </button>
           </div>
         </form>
 
-        {/* Order Found */}
-        {searched && matchedOrder && (
+        {/* Multi-Order History List (when 2+ orders match) */}
+        {searched && matchedOrders.length > 1 && (
+          <div className="mb-8 animate-fade-in">
+            <div className="flex items-center justify-between mb-3">
+              <p className="font-tech text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+                Order History ({matchedOrders.length} Orders Found)
+              </p>
+              <span className="text-xs text-slate-400">Select an order to view timeline</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {matchedOrders.map((ord) => {
+                const isSelected = activeOrder?.id === ord.id;
+                const itemCount = ord.items.reduce((s, it) => s + it.qty, 0);
+                return (
+                  <button
+                    key={ord.id}
+                    type="button"
+                    onClick={() => setSelectedOrderId(ord.id)}
+                    className={`text-left p-4 rounded-xl border transition-all flex items-center justify-between gap-3 ${
+                      isSelected
+                        ? "bg-white border-slate-900 ring-1 ring-slate-900 shadow-xs"
+                        : "bg-white border-slate-200 hover:border-gold-400"
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="font-tech text-sm font-semibold text-slate-900">
+                          {ord.id}
+                        </span>
+                        <span
+                          className={`font-tech text-[10px] font-semibold uppercase px-2 py-0.5 rounded ${
+                            ord.status === "delivered"
+                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                              : "bg-gold-50 text-gold-600 border border-gold-300"
+                          }`}
+                        >
+                          {ord.status}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-3 text-xs text-slate-500">
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="w-3 h-3" /> {ord.date}
+                        </span>
+                        <span>·</span>
+                        <span>{itemCount} {itemCount === 1 ? "item" : "items"}</span>
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0 flex items-center gap-2">
+                      <span className="font-tech text-sm font-semibold text-slate-900">
+                        ৳{getOrderTotal(ord)}
+                      </span>
+                      <ChevronRight
+                        className={`w-4 h-4 transition-transform ${
+                          isSelected ? "text-slate-900 translate-x-0.5" : "text-slate-300"
+                        }`}
+                      />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Active Order Timeline & Details */}
+        {searched && activeOrder && (
           <div className="space-y-6 animate-fade-in">
             <div className="bg-white rounded-xl p-6 sm:p-8 border border-slate-200 shadow-xs">
               <div className="flex flex-wrap justify-between gap-4 mb-8 pb-6 border-b border-slate-200">
                 <div>
                   <p className="text-[10px] text-slate-400 uppercase tracking-[0.14em]">Order ID</p>
-                  <p className="font-tech font-semibold text-gold-600 text-base mt-0.5 tabular-nums">{matchedOrder.id}</p>
+                  <p className="font-tech font-semibold text-gold-600 text-base mt-0.5 tabular-nums">
+                    {activeOrder.id}
+                  </p>
                 </div>
                 <div>
                   <p className="text-[10px] text-slate-400 uppercase tracking-[0.14em]">Phone</p>
-                  <p className="font-medium text-slate-900 text-sm mt-0.5 tabular-nums">{matchedOrder.phone}</p>
+                  <p className="font-tech font-medium text-slate-900 text-sm mt-0.5 tabular-nums">
+                    {activeOrder.phone}
+                  </p>
                 </div>
                 <div>
                   <p className="text-[10px] text-slate-400 uppercase tracking-[0.14em]">Date</p>
-                  <p className="font-medium text-slate-900 text-sm mt-0.5 tabular-nums">{matchedOrder.date}</p>
+                  <p className="font-tech font-medium text-slate-900 text-sm mt-0.5 tabular-nums">
+                    {activeOrder.date}
+                  </p>
                 </div>
                 <div>
                   <p className="text-[10px] text-slate-400 uppercase tracking-[0.14em]">Status</p>
-                  <span className="inline-block mt-0.5 px-2.5 py-0.5 bg-gold-50 border border-gold-300 text-gold-600 text-[11px] font-semibold rounded uppercase tracking-wider">
-                    {matchedOrder.status}
+                  <span
+                    className={`inline-block mt-0.5 px-2.5 py-0.5 text-[11px] font-semibold rounded uppercase tracking-wider border ${
+                      activeOrder.status === "delivered"
+                        ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                        : "bg-gold-50 border-gold-300 text-gold-600"
+                    }`}
+                  >
+                    {activeOrder.status}
                   </span>
                 </div>
                 <div>
-                  <p className="text-[10px] text-slate-400 uppercase tracking-[0.14em]">Est. Delivery</p>
-                  <p className="font-medium text-slate-900 text-sm mt-0.5">{matchedOrder.estimatedDelivery}</p>
+                  <p className="text-[10px] text-slate-400 uppercase tracking-[0.14em]">Delivery</p>
+                  <p className="font-medium text-slate-900 text-sm mt-0.5">
+                    {activeOrder.estimatedDelivery}
+                  </p>
                 </div>
               </div>
 
               {/* Timeline */}
               <div className="relative">
-                {matchedOrder.tracking.map((t, i) => {
+                {activeOrder.tracking.map((t, i) => {
                   const Icon = stepIcons[i] || Check;
                   return (
                     <div key={t.step} className="flex gap-4 mb-6 last:mb-0">
@@ -204,7 +315,7 @@ export default function TrackOrder() {
                         >
                           <Icon className="w-4 h-4" />
                         </div>
-                        {i < matchedOrder.tracking.length - 1 && (
+                        {i < activeOrder.tracking.length - 1 && (
                           <div
                             className={`w-px h-8 mt-1 ${
                               t.done ? "bg-slate-900" : "bg-slate-200"
@@ -226,11 +337,16 @@ export default function TrackOrder() {
 
             {/* Items */}
             <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-xs">
-              <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500 mb-4">
-                Order Items
-              </h3>
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+                  Order Items
+                </h3>
+                <span className="font-tech text-xs font-semibold text-slate-900">
+                  Total: ৳{getOrderTotal(activeOrder)}
+                </span>
+              </div>
               <div className="space-y-3">
-                {matchedOrder.items.map((item, idx) => (
+                {activeOrder.items.map((item, idx) => (
                   <div key={idx} className="flex justify-between text-sm">
                     <span className="text-slate-600">
                       {item.name} × {item.qty}
@@ -246,7 +362,7 @@ export default function TrackOrder() {
         )}
 
         {/* Not found */}
-        {searched && !matchedOrder && (
+        {searched && matchedOrders.length === 0 && (
           <div className="text-center py-16 bg-white rounded-xl border border-slate-200">
             <PackageX className="w-10 h-10 text-slate-300 mx-auto mb-4" />
             <h2 className="text-lg font-medium text-slate-900 mb-1">No Order Found</h2>
@@ -254,7 +370,7 @@ export default function TrackOrder() {
               No shipment matched <strong className="text-slate-900">{query}</strong>.
             </p>
             <p className="text-xs text-slate-400">
-              Demo credentials: <span className="text-slate-700 font-medium">SV-DEMO123</span> or <span className="text-slate-700 font-medium">01700000000</span>
+              Demo credentials: <span className="font-tech text-slate-700 font-medium">SV-DEMO123</span> or <span className="font-tech text-slate-700 font-medium">01700000000</span>
             </p>
           </div>
         )}
@@ -267,7 +383,7 @@ export default function TrackOrder() {
               Enter your {trackMode === "orderId" ? "Order ID" : "Phone Number"} above to check status
             </p>
             <p className="text-xs text-slate-500 mt-2">
-              Demo: <span className="text-gold-600 font-semibold">SV-DEMO123</span> or <span className="text-gold-600 font-semibold">01700000000</span>
+              Demo: <span className="font-tech text-gold-600 font-semibold">SV-DEMO123</span> or <span className="font-tech text-gold-600 font-semibold">01700000000</span> (shows 2 orders!)
             </p>
           </div>
         )}
