@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import PageMeta from "../components/PageMeta";
 import { trackOrders } from "../services/api";
+import { useSSE } from "../hooks/useSSE";
 
 const demoOrders = [
   {
@@ -102,6 +103,17 @@ export default function TrackOrder() {
     setSelectedOrderId(found[0]?.id || "");
     setSearched(true);
   };
+
+  // Live SSE sync: if admin updates order status, refresh the tracked order automatically
+  useSSE({
+    onOrdersUpdated: async () => {
+      if (!searched || !query.trim()) return;
+      const apiFound = await trackOrders(trackMode, query);
+      if (apiFound !== null && apiFound.length > 0) {
+        setMatchedOrders(apiFound);
+      }
+    },
+  });
 
   const activeOrder =
     matchedOrders.find((o) => o.id === selectedOrderId) || matchedOrders[0] || null;
