@@ -35,8 +35,9 @@ export default function Contact() {
     message: "",
   });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    await submitContact(form);
     toast.success("Message received. Our team will respond within 24 hours.");
     setForm({ name: "", email: "", subject: "", message: "" });
   };
