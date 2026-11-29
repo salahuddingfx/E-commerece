@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Mail, Phone, MapPin, Clock } from "lucide-react";
 import toast from "react-hot-toast";
+import PageMeta from "../components/PageMeta";
 
 const contactInfo = [
   {

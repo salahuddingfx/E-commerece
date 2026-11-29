@@ -1,4 +1,5 @@
 import { Heart, Globe, Zap, Users } from "lucide-react";
+import PageMeta from "../components/PageMeta";
 
 const values = [
   {
@@ -40,6 +41,10 @@ const team = [
 export default function About() {
   return (
     <div className="bg-white text-slate-900">
+      <PageMeta
+        title="About Us"
+        description="Learn about ShopVerse Bangladesh — our heritage, craftsmanship standards, and Dhaka flagship studio."
+      />
       {/* Header */}
       <section className="bg-glacier-50 border-b border-slate-200 py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
