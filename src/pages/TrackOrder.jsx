@@ -13,6 +13,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import PageMeta from "../components/PageMeta";
+import { trackOrders } from "../services/api";
 
 const demoOrders = [
   {
@@ -82,17 +83,21 @@ export default function TrackOrder() {
     if (initialOrderId) {
       setTrackMode("orderId");
       setQuery(initialOrderId);
-      const found = findOrders("orderId", initialOrderId);
-      setMatchedOrders(found);
-      setSelectedOrderId(found[0]?.id || "");
-      setSearched(true);
+      (async () => {
+        const apiFound = await trackOrders("orderId", initialOrderId);
+        const found = apiFound !== null && apiFound.length > 0 ? apiFound : findOrders("orderId", initialOrderId);
+        setMatchedOrders(found);
+        setSelectedOrderId(found[0]?.id || "");
+        setSearched(true);
+      })();
     }
   }, [initialOrderId]);
 
-  const handleSearch = (e) => {
+  const handleSearch = async (e) => {
     e.preventDefault();
     if (!query.trim()) return;
-    const found = findOrders(trackMode, query);
+    const apiFound = await trackOrders(trackMode, query);
+    const found = apiFound !== null && apiFound.length > 0 ? apiFound : findOrders(trackMode, query);
     setMatchedOrders(found);
     setSelectedOrderId(found[0]?.id || "");
     setSearched(true);

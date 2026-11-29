@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { bdLocations, detectLocationFromAddress } from "../data/bdLocations";
+import { createOrder } from "../services/api";
 import toast from "react-hot-toast";
 import PageMeta from "../components/PageMeta";
 
@@ -115,20 +116,47 @@ export default function Checkout() {
     .filter(Boolean)
     .join(", ");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (step < 3) {
       setStep(step + 1);
     } else {
-      const orderId = `SV-${Date.now().toString(36).toUpperCase()}`;
-      const newOrder = {
+      const paymentLabel =
+        paymentMethods.find((m) => m.id === paymentMethod)?.label || "Cash on Delivery";
+
+      const apiOrder = await createOrder({
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        phone: formData.phone.trim() || "01700000000",
+        email: formData.email,
+        division: formData.division,
+        district: formData.district,
+        upazila: formData.upazila,
+        fullAddress: formattedAddress,
+        paymentMethod: paymentLabel,
+        mfsNumber: formData.mfsNumber || null,
+        trxId: formData.trxId || null,
+        deliveryFee,
+        total,
+        items: items.map((item) => ({
+          id: item.id,
+          name: item.name,
+          qty: item.quantity,
+          price: item.price,
+          image: item.image,
+          selectedSize: item.selectedSize,
+          selectedColor: item.selectedColor,
+        })),
+      });
+
+      const orderId = apiOrder?.id || `SV-${Date.now().toString(36).toUpperCase()}`;
+      const newOrder = apiOrder || {
         id: orderId,
         phone: formData.phone.trim() || "01700000000",
         customerName: `${formData.firstName} ${formData.lastName}`,
         email: formData.email,
         address: formattedAddress,
-        paymentMethod:
-          paymentMethods.find((m) => m.id === paymentMethod)?.label || "Cash on Delivery",
+        paymentMethod: paymentLabel,
         date: new Date().toISOString().split("T")[0],
         status: "processing",
         estimatedDelivery:
