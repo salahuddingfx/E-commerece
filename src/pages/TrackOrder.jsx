@@ -12,6 +12,7 @@ import {
   Calendar,
   ChevronRight,
 } from "lucide-react";
+import PageMeta from "../components/PageMeta";
 
 const demoOrders = [
   {
@@ -110,6 +111,10 @@ export default function TrackOrder() {
 
   return (
     <div className="min-h-screen bg-glacier-50 text-slate-900">
+      <PageMeta
+        title={activeOrder ? `Order ${activeOrder.id} — ${activeOrder.status.toUpperCase()}` : "Track Your Order"}
+        description="Track your ShopVerse Bangladesh order status and history by Order ID or Phone Number."
+      />
       {/* Header */}
       <section className="bg-white border-b border-slate-200 py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
