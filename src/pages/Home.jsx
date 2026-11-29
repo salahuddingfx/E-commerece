@@ -16,6 +16,7 @@ import "swiper/css/effect-fade";
 import products, { reviewsData } from "../data/products";
 import ProductCard from "../components/ProductCard";
 import PageMeta from "../components/PageMeta";
+import { ImageWithSkeleton } from "../components/Skeletons";
 
 const heroSlides = [
   {
@@ -189,15 +190,12 @@ export default function Home() {
                 className="group flex flex-col items-center text-center"
               >
                 <div className="w-36 h-36 sm:w-40 sm:h-40 rounded-full overflow-hidden border-2 border-slate-200 group-hover:border-gold-500 p-1 bg-white transition-all duration-300 shadow-xs group-hover:shadow-md">
-                  <div className="w-full h-full rounded-full overflow-hidden bg-glacier-100">
-                    <img
-                      src={cat.image}
-                      alt={cat.name}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    />
-                  </div>
+                  <ImageWithSkeleton
+                    src={cat.image}
+                    alt={cat.name}
+                    wrapperClassName="w-full h-full rounded-full bg-glacier-100"
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                  />
                 </div>
                 <h3 className="mt-4 text-sm font-semibold text-slate-900 group-hover:text-gold-600 transition-colors">
                   {cat.name}

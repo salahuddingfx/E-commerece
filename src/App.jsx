@@ -5,6 +5,7 @@ import { CartProvider } from "./context/CartContext";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ScrollToTop from "./components/ScrollToTop";
+import { PageSkeleton } from "./components/Skeletons";
 
 const Home = lazy(() => import("./pages/Home"));
 const Shop = lazy(() => import("./pages/Shop"));
@@ -18,19 +19,6 @@ const Reviews = lazy(() => import("./pages/Reviews"));
 const TrackOrder = lazy(() => import("./pages/TrackOrder"));
 const PolicyPage = lazy(() => import("./pages/PolicyPage"));
 
-function PageLoader() {
-  return (
-    <div className="min-h-[60vh] flex items-center justify-center bg-glacier-50">
-      <div className="flex flex-col items-center gap-3">
-        <div className="w-8 h-8 rounded-full border-2 border-slate-200 border-t-gold-500 animate-spin" />
-        <span className="font-tech text-[11px] uppercase tracking-[0.2em] text-slate-400">
-          Loading
-        </span>
-      </div>
-    </div>
-  );
-}
-
 function App() {
   return (
     <CartProvider>
@@ -39,7 +27,7 @@ function App() {
         <div className="flex flex-col min-h-screen bg-white text-slate-900">
           <Navbar />
           <main className="flex-1">
-            <Suspense fallback={<PageLoader />}>
+            <Suspense fallback={<PageSkeleton />}>
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/shop" element={<Shop />} />

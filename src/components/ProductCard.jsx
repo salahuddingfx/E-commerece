@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { ShoppingCart, Star, Zap } from "lucide-react";
 import { useCart } from "../context/CartContext";
+import { ImageWithSkeleton } from "./Skeletons";
 import toast from "react-hot-toast";
 
 export default function ProductCard({ product }) {
@@ -56,11 +57,10 @@ export default function ProductCard({ product }) {
     >
       {/* Image Container */}
       <div className="relative overflow-hidden aspect-4/5 bg-glacier-100">
-        <img
+        <ImageWithSkeleton
           src={product.image}
           alt={product.name}
-          loading="lazy"
-          decoding="async"
+          wrapperClassName="w-full h-full"
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
         />
 

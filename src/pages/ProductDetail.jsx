@@ -15,6 +15,7 @@ import {
 import products from "../data/products";
 import ProductCard from "../components/ProductCard";
 import PageMeta from "../components/PageMeta";
+import { ImageWithSkeleton } from "../components/Skeletons";
 import { useCart } from "../context/CartContext";
 import toast from "react-hot-toast";
 
@@ -155,13 +156,13 @@ export default function ProductDetail() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           {/* Images */}
           <div>
-            <div className="aspect-4/5 rounded-xl overflow-hidden bg-glacier-100 border border-slate-200 mb-3">
-              <img
-                src={product.images[selectedImage]}
-                alt={product.name}
-                className="w-full h-full object-cover"
-              />
-            </div>
+            <ImageWithSkeleton
+              src={product.images[selectedImage]}
+              alt={product.name}
+              loading="eager"
+              wrapperClassName="aspect-4/5 rounded-xl bg-glacier-100 border border-slate-200 mb-3"
+              className="w-full h-full object-cover"
+            />
             {product.images.length > 1 && (
               <div className="flex gap-3">
                 {product.images.map((img, i) => (
