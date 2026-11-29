@@ -164,23 +164,23 @@ export default function Footer() {
             <div className="space-y-3.5 text-sm text-slate-600">
               <div className="flex items-center gap-3">
                 <Mail className="w-4 h-4 text-gold-500 shrink-0" />
-                <span>support@shopverse.com</span>
+                <span>support@shopverse.com.bd</span>
               </div>
               <div className="flex items-center gap-3">
                 <Phone className="w-4 h-4 text-gold-500 shrink-0" />
-                <span>+1 (555) 123-4567</span>
+                <span>+880 1711-000000</span>
               </div>
               <div className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 text-gold-500 shrink-0 mt-0.5" />
                 <span>
-                  123 Commerce Street
+                  House 42, Road 11, Banani
                   <br />
-                  New York, NY 10001
+                  Dhaka 1213, Bangladesh
                 </span>
               </div>
               <div className="flex items-center gap-3">
                 <Clock className="w-4 h-4 text-gold-500 shrink-0" />
-                <span>Mon–Fri: 9AM – 6PM EST</span>
+                <span>Sat–Thu: 10AM – 8PM BST</span>
               </div>
             </div>
           </div>

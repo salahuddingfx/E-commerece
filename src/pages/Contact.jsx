@@ -6,22 +6,22 @@ const contactInfo = [
   {
     icon: Mail,
     title: "Email",
-    details: ["support@shopverse.com", "press@shopverse.com"],
+    details: ["support@shopverse.com.bd", "press@shopverse.com.bd"],
   },
   {
     icon: Phone,
     title: "Telephone",
-    details: ["+1 (555) 123-4567", "Mon–Fri, 9AM–6PM EST"],
+    details: ["+880 1711-000000", "Sat–Thu, 10AM–8PM BST"],
   },
   {
     icon: MapPin,
-    title: "Flagship Boutique",
-    details: ["123 Commerce Street", "New York, NY 10001"],
+    title: "Dhaka Flagship Studio",
+    details: ["House 42, Road 11, Banani", "Dhaka 1213, Bangladesh"],
   },
   {
     icon: Clock,
     title: "Hours",
-    details: ["Mon–Fri: 9AM – 6PM", "Sat: 10AM – 4PM"],
+    details: ["Sat–Thu: 10AM – 8PM", "Fri: 3PM – 8PM"],
   },
 ];
 

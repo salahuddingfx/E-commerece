@@ -85,11 +85,11 @@ export default function ProductCard({ product }) {
 
         <div className="font-tech flex items-baseline gap-2 tabular-nums">
           <span className="text-sm font-semibold text-slate-900">
-            ${product.price.toFixed(2)}
+            ৳{product.price.toLocaleString()}
           </span>
           {product.originalPrice && (
             <span className="text-xs text-slate-400 line-through">
-              ${product.originalPrice.toFixed(2)}
+              ৳{product.originalPrice.toLocaleString()}
             </span>
           )}
         </div>

@@ -25,9 +25,8 @@ export default function Cart() {
     );
   }
 
-  const shipping = cartTotal > 50 ? 0 : 9.99;
-  const tax = cartTotal * 0.08;
-  const total = cartTotal + shipping + tax;
+  const shipping = cartTotal >= 3000 ? 0 : 100;
+  const total = cartTotal + shipping;
 
   return (
     <div className="min-h-screen bg-glacier-50 text-slate-900">
@@ -63,8 +62,8 @@ export default function Cart() {
                         {item.selectedSize} · {item.selectedColor}
                       </p>
                     </div>
-                    <p className="text-sm font-semibold text-slate-900 tabular-nums shrink-0">
-                      ${(item.price * item.quantity).toFixed(2)}
+                    <p className="font-tech text-sm font-semibold text-slate-900 tabular-nums shrink-0">
+                      ৳{(item.price * item.quantity).toLocaleString()}
                     </p>
                   </div>
                   <div className="flex items-center justify-between mt-4">
@@ -123,34 +122,30 @@ export default function Cart() {
               <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500 mb-5">
                 Order Summary
               </h2>
-              <div className="space-y-3 text-sm tabular-nums">
+              <div className="space-y-3 text-sm tabular-nums font-tech">
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Subtotal</span>
-                  <span className="text-slate-900 font-medium">${cartTotal.toFixed(2)}</span>
+                  <span className="text-slate-500 font-sans">Subtotal</span>
+                  <span className="text-slate-900 font-medium">৳{cartTotal.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Shipping</span>
+                  <span className="text-slate-500 font-sans">Delivery</span>
                   <span>
                     {shipping === 0 ? (
                       <span className="text-gold-600 font-medium">Complimentary</span>
                     ) : (
-                      `$${shipping.toFixed(2)}`
+                      `৳${shipping.toLocaleString()}`
                     )}
                   </span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Estimated Tax</span>
-                  <span className="text-slate-900 font-medium">${tax.toFixed(2)}</span>
-                </div>
                 <div className="border-t border-slate-200 pt-4 flex justify-between text-base">
-                  <span className="font-semibold text-slate-900">Total</span>
-                  <span className="font-semibold text-slate-900">${total.toFixed(2)}</span>
+                  <span className="font-sans font-semibold text-slate-900">Total</span>
+                  <span className="font-semibold text-slate-900">৳{total.toLocaleString()}</span>
                 </div>
               </div>
 
               {shipping > 0 && (
                 <p className="text-xs text-slate-500 mt-3">
-                  Add <span className="text-gold-600 font-medium">${(50 - cartTotal).toFixed(2)}</span> more for complimentary shipping.
+                  Add <span className="font-tech text-gold-600 font-medium">৳{(3000 - cartTotal).toLocaleString()}</span> more for complimentary nationwide delivery.
                 </p>
               )}
 

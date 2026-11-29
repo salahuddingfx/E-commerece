@@ -47,10 +47,10 @@ const heroSlides = [
 ];
 
 const features = [
-  { icon: Truck, title: "Express Delivery", desc: "Complimentary over $50" },
-  { icon: ShieldCheck, title: "Certified Authenticity", desc: "2-year quality guarantee" },
-  { icon: RefreshCw, title: "Seamless Returns", desc: "30-day return window" },
-  { icon: CreditCard, title: "Encrypted Checkout", desc: "Protected global payments" },
+  { icon: Truck, title: "Nationwide Delivery", desc: "Free over ৳3,000" },
+  { icon: ShieldCheck, title: "100% Authentic", desc: "Verified quality" },
+  { icon: RefreshCw, title: "7-Day Returns", desc: "Instant check on delivery" },
+  { icon: CreditCard, title: "Flexible Payment", desc: "COD, bKash, Nagad & Card" },
 ];
 
 const heroCategories = [

@@ -51,17 +51,17 @@ export default function Navbar() {
               className="flex items-center shrink-0 gap-10 px-5 font-tech text-[10px] tracking-[0.18em] uppercase text-slate-300"
             >
               <span>
-                Complimentary express shipping on orders over{" "}
-                <strong className="text-gold-300 font-semibold">$50</strong>
+                Complimentary delivery nationwide on orders over{" "}
+                <strong className="text-gold-300 font-semibold">৳3,000</strong>
               </span>
               <span className="text-gold-400">•</span>
               <span>
-                Seasonal Archive: Up to{" "}
-                <strong className="text-gold-300 font-semibold">40% Off</strong>{" "}
-                Selected Pieces
+                Dhaka 24–48H Express &amp;{" "}
+                <strong className="text-gold-300 font-semibold">64 Districts</strong>{" "}
+                Coverage
               </span>
               <span className="text-gold-400">•</span>
-              <span>30-Day Seamless Returns &amp; 2-Year Warranty</span>
+              <span>Cash on Delivery, bKash, Nagad &amp; Cards Accepted</span>
               <span className="text-gold-400">•</span>
               <span>Track Orders via Order ID or Phone Number</span>
               <span className="text-gold-400">•</span>
@@ -92,7 +92,7 @@ export default function Navbar() {
                   Shop<span className="text-gold-500">Verse</span>
                 </span>
                 <span className="font-tech text-[9px] tracking-[0.28em] uppercase text-slate-400 mt-1 hidden sm:block">
-                  Atelier &amp; Goods
+                  Dhaka · Bangladesh
                 </span>
               </div>
             </Link>

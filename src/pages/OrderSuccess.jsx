@@ -12,8 +12,8 @@ export default function OrderSuccess() {
     id: "SV-DEMO123",
     phone: "01700000000",
     customerName: "Valued Client",
-    estimatedDelivery: "5–7 business days",
-    total: "129.99",
+    estimatedDelivery: "24–48 hours",
+    total: "6,280",
     items: [],
   };
 
@@ -51,8 +51,8 @@ export default function OrderSuccess() {
                 <p className="font-medium text-slate-900 mt-0.5">{order.estimatedDelivery}</p>
               </div>
               <div>
-                <p className="text-[10px] text-slate-400 uppercase tracking-[0.14em]">Total Paid</p>
-                <p className="font-semibold text-slate-900 text-base mt-0.5 tabular-nums">${order.total}</p>
+                <p className="text-[10px] text-slate-400 uppercase tracking-[0.14em]">Total</p>
+                <p className="font-tech font-semibold text-slate-900 text-base mt-0.5 tabular-nums">৳{order.total}</p>
               </div>
             </div>
 
@@ -66,8 +66,8 @@ export default function OrderSuccess() {
                     <span className="text-slate-600">
                       {item.name} × {item.qty}
                     </span>
-                    <span className="text-slate-900 font-medium tabular-nums">
-                      ${(item.price * item.qty).toFixed(2)}
+                    <span className="font-tech text-slate-900 font-medium tabular-nums">
+                      ৳{(item.price * item.qty).toLocaleString()}
                     </span>
                   </div>
                 ))}

@@ -5,23 +5,23 @@ export const policiesData = {
     title: "Privacy Policy",
     updated: "November 2026",
     intro:
-      "ShopVerse respects your privacy and is committed to protecting the personal information you share with us. This policy outlines how we collect, use, and safeguard your data.",
+      "ShopVerse Bangladesh respects your privacy and is committed to protecting the personal information you share with us.",
     sections: [
       {
         heading: "1. Information We Collect",
-        body: "We collect information you provide directly when placing an order, subscribing to our dispatch, or contacting client services—including your name, email address, phone number, shipping address, and payment details.",
+        body: "We collect information you provide directly when placing an order, subscribing to our dispatch, or contacting client services—including your name, email address, Bangladeshi phone number, delivery address, and payment preference.",
       },
       {
         heading: "2. How We Use Your Information",
-        body: "Your data is used strictly to process and fulfill orders, provide real-time shipment tracking via Order ID or phone number, respond to inquiries, and improve our storefront experience.",
+        body: "Your data is used strictly to process and fulfill orders across Bangladesh, provide real-time parcel tracking via Order ID or phone number, and respond to support inquiries.",
       },
       {
         heading: "3. Data Protection & Security",
-        body: "All transactions are encrypted using 256-bit SSL technology. We never store full payment card numbers on our servers and never sell or rent your personal information to third parties.",
+        body: "All online transactions (bKash, Nagad, and Cards) are encrypted using 256-bit SSL technology. We never store sensitive card PINs or MFS credentials on our servers.",
       },
       {
         heading: "4. Your Rights",
-        body: "You may request access to, correction of, or deletion of your personal data at any time by contacting our privacy team at support@shopverse.com.",
+        body: "You may request access to, correction of, or deletion of your personal data at any time by emailing support@shopverse.com.bd.",
       },
     ],
   },
@@ -31,23 +31,23 @@ export const policiesData = {
     title: "Terms & Conditions",
     updated: "November 2026",
     intro:
-      "By accessing or purchasing from ShopVerse, you agree to be bound by the following terms and conditions governing the use of our website and services.",
+      "By accessing or purchasing from ShopVerse Bangladesh, you agree to the following terms and conditions governing the use of our store.",
     sections: [
       {
-        heading: "1. Orders & Pricing",
-        body: "All prices are listed in USD and are subject to applicable taxes and shipping fees. We reserve the right to cancel or refuse any order in the event of pricing errors or stock unavailability.",
+        heading: "1. Orders & Pricing (BDT)",
+        body: "All prices are listed in Bangladeshi Taka (৳ BDT). We reserve the right to cancel or refuse any order in the event of pricing errors or stock unavailability.",
       },
       {
-        heading: "2. Intellectual Property",
-        body: "All photography, editorial copy, trademarks, and interface designs on ShopVerse are the exclusive property of ShopVerse and may not be reproduced without written consent.",
+        heading: "2. Cash on Delivery & MFS Verification",
+        body: "For Cash on Delivery (COD) orders outside Dhaka, our team may confirm your order via phone call before dispatch.",
       },
       {
         heading: "3. Product Representation",
-        body: "We make every effort to display product colors and textures accurately. Slight variations may occur due to natural materials such as full-grain leather and screen calibration.",
+        body: "We make every effort to display product colors and textures accurately. Slight variations may occur due to natural materials such as full-grain leather.",
       },
       {
-        heading: "4. Limitation of Liability",
-        body: "ShopVerse shall not be liable for indirect or consequential damages arising from the use of our products or temporary website interruptions.",
+        heading: "4. Governing Law",
+        body: "These terms are governed by the laws of the People's Republic of Bangladesh.",
       },
     ],
   },
@@ -57,23 +57,23 @@ export const policiesData = {
     title: "Shipping & Delivery",
     updated: "November 2026",
     intro:
-      "Every ShopVerse order is carefully inspected, wrapped in protective packaging, and dispatched with tracked courier service.",
+      "Every ShopVerse order is carefully inspected at our Banani hub and dispatched via trusted nationwide couriers (Steadfast, Pathao & RedX).",
     sections: [
       {
-        heading: "1. Complimentary Standard Shipping",
-        body: "Orders over $50 qualify for complimentary standard delivery (5–7 business days). Orders under $50 carry a flat $9.99 shipping fee.",
+        heading: "1. Complimentary Nationwide Shipping",
+        body: "Orders over ৳3,000 qualify for complimentary delivery anywhere in Bangladesh. For orders under ৳3,000, a flat ৳100 delivery fee applies.",
       },
       {
-        heading: "2. Express Courier",
-        body: "Need your pieces sooner? Express 2–3 business day delivery is available at checkout for $14.99 across major metropolitan areas.",
+        heading: "2. Inside Dhaka Delivery",
+        body: "Orders within Dhaka Metro are delivered within 24–48 hours. Same-day express delivery is available for orders confirmed before 1:00 PM BST.",
       },
       {
-        heading: "3. Order Processing",
-        body: "Orders placed before 2:00 PM EST Monday through Friday are processed the same business day. Weekend orders ship the following Monday.",
+        heading: "3. Outside Dhaka (All 64 Districts)",
+        body: "Deliveries to Chattogram, Sylhet, Rajshahi, Khulna, Barishal, Rangpur, Mymensingh, and all other districts arrive within 2–4 business days.",
       },
       {
         heading: "4. Live Order Tracking",
-        body: "Once dispatched, you can track your parcel anytime on our Track Order page using either your Order ID or your phone number.",
+        body: "Once dispatched, track your parcel anytime on our Track Order page using either your Order ID or your phone number.",
       },
     ],
   },
@@ -83,23 +83,19 @@ export const policiesData = {
     title: "Returns & Refunds",
     updated: "November 2026",
     intro:
-      "If a piece does not meet your expectations, we offer a straightforward 30-day return and exchange window from the date of delivery.",
+      "If a piece does not meet your expectations, we offer a hassle-free 7-day return and exchange policy across Bangladesh.",
     sections: [
       {
-        heading: "1. Eligibility",
-        body: "Items must be unused, unwashed, and returned in their original packaging with all tags and protective dust bags intact within 30 days of receipt.",
+        heading: "1. Instant Check on Delivery",
+        body: "You may inspect your parcel in front of the delivery rider. If there is any defect or wrong item, return it immediately at zero cost.",
       },
       {
-        heading: "2. Initiating a Return",
-        body: "Contact our client services team at support@shopverse.com with your Order ID or phone number to receive a prepaid return label.",
+        heading: "2. 7-Day Return & Exchange",
+        body: "Unused, unwashed items with original tags and packaging can be exchanged or returned within 7 days of delivery.",
       },
       {
-        heading: "3. Refund Timeline",
-        body: "Once your return passes inspection, refunds are issued to your original payment method within 3–5 business days.",
-      },
-      {
-        heading: "4. Exchanges",
-        body: "Size or finish exchanges are processed immediately upon carrier scan of your return parcel at no additional shipping cost.",
+        heading: "3. Refund Timeline (bKash / Nagad / Card)",
+        body: "Once your return is received at our Dhaka studio, refunds are issued via bKash, Nagad, or your original card within 3–5 business days.",
       },
     ],
   },
@@ -109,19 +105,15 @@ export const policiesData = {
     title: "Cookie Policy",
     updated: "November 2026",
     intro:
-      "ShopVerse uses essential browser storage and cookies to keep your shopping bag intact and deliver a fast, reliable experience.",
+      "ShopVerse uses essential browser storage and cookies to keep your shopping bag intact and deliver a fast experience.",
     sections: [
       {
         heading: "1. Essential Storage",
         body: "We use local storage to preserve your shopping bag items and order tracking history across page reloads.",
       },
       {
-        heading: "2. Performance & Preferences",
-        body: "Functional preferences—such as your selected product filters or view layout—help keep navigation seamless.",
-      },
-      {
-        heading: "3. Managing Cookies",
-        body: "You can clear or disable cookies and local storage at any time in your browser settings, though doing so will reset your saved shopping bag.",
+        heading: "2. Managing Cookies",
+        body: "You can clear or disable cookies and local storage at any time in your browser settings.",
       },
     ],
   },
@@ -135,29 +127,29 @@ export const policiesData = {
     sections: [
       {
         heading: "1. Apparel Sizing (Inches)",
-        body: "Our organic cotton tees and outerwear are tailored for a clean, relaxed drape. If you are between sizes, we recommend sizing up for outerwear.",
+        body: "Our organic cotton tees and jackets follow standard Asian/Bangladeshi tailored sizing.",
         table: {
-          headers: ["Size", "Chest", "Waist", "Length"],
+          headers: ["Size", "Chest", "Length", "Shoulder"],
           rows: [
-            ["XS", "34–36\"", "28–30\"", "26.5\""],
-            ["S", "36–38\"", "30–32\"", "27.5\""],
-            ["M", "38–40\"", "32–34\"", "28.5\""],
-            ["L", "40–43\"", "34–37\"", "29.5\""],
-            ["XL", "43–46\"", "37–40\"", "30.5\""],
+            ["S", "38\"", "27\"", "17\""],
+            ["M", "40\"", "28\"", "18\""],
+            ["L", "42\"", "29\"", "19\""],
+            ["XL", "44\"", "30\"", "20\""],
+            ["XXL", "46\"", "31\"", "21\""],
           ],
         },
       },
       {
         heading: "2. Footwear Conversion",
-        body: "Our sneakers are crafted to true US sizing with cushioned leather footbeds.",
+        body: "Our sneakers follow standard EU sizing commonly worn in Bangladesh.",
         table: {
-          headers: ["US", "EU", "UK", "Foot Length (cm)"],
+          headers: ["EU", "UK", "US", "Foot Length (cm)"],
           rows: [
-            ["US 7", "40", "6", "25.0 cm"],
-            ["US 8", "41", "7", "26.0 cm"],
-            ["US 9", "42", "8", "27.0 cm"],
-            ["US 10", "43", "9", "28.0 cm"],
-            ["US 11", "44", "10", "29.0 cm"],
+            ["EU 40", "6", "7", "25.0 cm"],
+            ["EU 41", "7", "8", "26.0 cm"],
+            ["EU 42", "8", "9", "27.0 cm"],
+            ["EU 43", "9", "10", "28.0 cm"],
+            ["EU 44", "10", "11", "29.0 cm"],
           ],
         },
       },
@@ -169,23 +161,23 @@ export const policiesData = {
     title: "Frequently Asked Questions",
     updated: "November 2026",
     intro:
-      "Quick answers to common questions regarding orders, materials, shipping, and returns.",
+      "Quick answers regarding Cash on Delivery, bKash/Nagad payments, nationwide shipping, and returns.",
     sections: [
       {
+        heading: "Do you offer Cash on Delivery (COD)?",
+        body: "Yes! Cash on Delivery is available across all 64 districts of Bangladesh, alongside bKash, Nagad, and Visa/Mastercard.",
+      },
+      {
         heading: "How can I track my order?",
-        body: "Visit our Track Order page and enter either your Order ID (e.g. SV-DEMO123) or the phone number used during checkout.",
+        body: "Visit our Track Order page and enter either your Order ID (e.g. SV-DEMO123) or your 11-digit Bangladeshi phone number.",
       },
       {
-        heading: "Do you offer international shipping?",
-        body: "Yes, we ship to over 40 countries worldwide with tracked courier service. Duties and taxes are calculated transparently at checkout.",
+        heading: "How long does delivery take?",
+        body: "Inside Dhaka: 24–48 hours. Outside Dhaka: 2–4 business days via Steadfast / Pathao Courier.",
       },
       {
-        heading: "What warranty covers electronics and watches?",
-        body: "All ShopVerse electronics and timepieces include a 2-year manufacturer warranty covering hardware defects.",
-      },
-      {
-        heading: "Can I modify or cancel an order after placing it?",
-        body: "Please contact support@shopverse.com within 2 hours of placing your order. Once dispatched, orders can be returned using our 30-day return policy.",
+        heading: "Do you have a physical showroom?",
+        body: "Yes, visit our flagship studio at House 42, Road 11, Banani, Dhaka 1213 (Sat–Thu, 10 AM – 8 PM).",
       },
     ],
   },

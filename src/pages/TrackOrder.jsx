@@ -19,8 +19,8 @@ const demoOrders = [
     status: "shipped",
     estimatedDelivery: "Nov 30, 2026",
     items: [
-      { name: "Classic White Sneakers", qty: 1, price: 89.99 },
-      { name: "Organic Cotton T-Shirt", qty: 2, price: 39.99 },
+      { name: "Classic White Sneakers", qty: 1, price: 4990 },
+      { name: "Organic Cotton T-Shirt", qty: 2, price: 1290 },
     ],
     tracking: [
       { step: "Order Placed", date: "Nov 20, 2026", done: true },
@@ -235,8 +235,8 @@ export default function TrackOrder() {
                     <span className="text-slate-600">
                       {item.name} × {item.qty}
                     </span>
-                    <span className="font-medium text-slate-900 tabular-nums">
-                      ${(item.price * item.qty).toFixed(2)}
+                    <span className="font-tech font-medium text-slate-900 tabular-nums">
+                      ৳{(item.price * item.qty).toLocaleString()}
                     </span>
                   </div>
                 ))}

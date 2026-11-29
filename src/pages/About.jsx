@@ -31,10 +31,10 @@ const stats = [
 ];
 
 const team = [
-  { name: "Alex Rivera", role: "Founder & CEO", image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=300" },
-  { name: "Sarah Chen", role: "Creative Director", image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=300" },
-  { name: "Marcus Johnson", role: "Head of Engineering", image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300" },
-  { name: "Emily Park", role: "Brand Strategy", image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300" },
+  { name: "Arafat Chowdhury", role: "Founder & CEO", image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=300" },
+  { name: "Tasnim Tabassum", role: "Creative Director", image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=300" },
+  { name: "Mahmudul Hasan", role: "Head of Engineering", image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300" },
+  { name: "Zarin Tasnim", role: "Brand Strategy", image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300" },
 ];
 
 export default function About() {

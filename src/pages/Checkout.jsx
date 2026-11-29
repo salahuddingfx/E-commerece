@@ -1,32 +1,50 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Lock, Truck, Check, ShoppingBag } from "lucide-react";
+import { Lock, Truck, Check, ShoppingBag, Banknote, Smartphone, CreditCard } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import toast from "react-hot-toast";
+
+const bdDivisions = [
+  "Dhaka",
+  "Chattogram",
+  "Sylhet",
+  "Rajshahi",
+  "Khulna",
+  "Barishal",
+  "Rangpur",
+  "Mymensingh",
+];
+
+const paymentMethods = [
+  { id: "cod", label: "Cash on Delivery", desc: "Pay in cash upon parcel arrival", icon: Banknote },
+  { id: "bkash", label: "bKash / Nagad", desc: "Instant mobile wallet payment", icon: Smartphone },
+  { id: "card", label: "Debit / Credit Card", desc: "Visa, Mastercard, NexusPay", icon: CreditCard },
+];
 
 export default function Checkout() {
   const { items, cartTotal, dispatch } = useCart();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
+  const [paymentMethod, setPaymentMethod] = useState("cod");
   const [formData, setFormData] = useState({
     email: "",
     firstName: "",
     lastName: "",
     address: "",
-    city: "",
-    state: "",
-    zip: "",
-    country: "US",
+    area: "",
+    division: "Dhaka",
     phone: "",
+    mfsNumber: "",
+    trxId: "",
     cardNumber: "",
     expiry: "",
     cvv: "",
     nameOnCard: "",
   });
 
-  const shipping = cartTotal > 50 ? 0 : 9.99;
-  const tax = cartTotal * 0.08;
-  const total = cartTotal + shipping + tax;
+  const deliveryFee =
+    cartTotal >= 3000 ? 0 : formData.division === "Dhaka" ? 80 : 130;
+  const total = cartTotal + deliveryFee;
 
   const handleChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -42,11 +60,14 @@ export default function Checkout() {
         phone: formData.phone.trim() || "01700000000",
         customerName: `${formData.firstName} ${formData.lastName}`,
         email: formData.email,
-        address: `${formData.address}, ${formData.city}, ${formData.state} ${formData.zip}`,
+        address: `${formData.address}, ${formData.area}, ${formData.division}`,
+        paymentMethod:
+          paymentMethods.find((m) => m.id === paymentMethod)?.label || "Cash on Delivery",
         date: new Date().toISOString().split("T")[0],
         status: "processing",
-        estimatedDelivery: "5–7 business days",
-        total: total.toFixed(2),
+        estimatedDelivery:
+          formData.division === "Dhaka" ? "24–48 hours" : "2–4 business days",
+        total: total.toLocaleString(),
         items: items.map((item) => ({
           name: item.name,
           qty: item.quantity,
@@ -55,8 +76,8 @@ export default function Checkout() {
         })),
         tracking: [
           { step: "Order Placed", date: "Just now", done: true },
-          { step: "Processing", date: "In progress", done: true },
-          { step: "Shipped", date: "Pending", done: false },
+          { step: "Confirmed & Packing", date: "In progress", done: true },
+          { step: "Handed to Courier", date: "Pending", done: false },
           { step: "Out for Delivery", date: "Pending", done: false },
           { step: "Delivered", date: "Pending", done: false },
         ],
@@ -85,7 +106,7 @@ export default function Checkout() {
     );
   }
 
-  const steps = ["Shipping", "Payment", "Review"];
+  const steps = ["Delivery", "Payment", "Review"];
 
   return (
     <div className="min-h-screen bg-glacier-50 text-slate-900">
@@ -131,18 +152,9 @@ export default function Checkout() {
                 <>
                   <h2 className="text-base font-semibold text-slate-900 mb-6 flex items-center gap-2.5">
                     <Truck className="w-4 h-4 text-gold-500" />
-                    Shipping Information
+                    Delivery Details (Bangladesh)
                   </h2>
                   <div className="space-y-4">
-                    <input
-                      name="email"
-                      type="email"
-                      placeholder="Email address"
-                      value={formData.email}
-                      onChange={handleChange}
-                      required
-                      className="w-full px-4 py-3 bg-glacier-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-gold-500 text-sm"
-                    />
                     <div className="grid grid-cols-2 gap-4">
                       <input
                         name="firstName"
@@ -164,46 +176,50 @@ export default function Checkout() {
                     <input
                       name="phone"
                       type="tel"
-                      placeholder="Phone number (used for order tracking)"
+                      placeholder="Phone number (e.g. 017XXXXXXXX)"
                       value={formData.phone}
                       onChange={handleChange}
                       required
                       className="w-full px-4 py-3 bg-glacier-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-gold-500 text-sm"
                     />
                     <input
-                      name="address"
-                      placeholder="Street address"
-                      value={formData.address}
+                      name="email"
+                      type="email"
+                      placeholder="Email address (optional)"
+                      value={formData.email}
                       onChange={handleChange}
-                      required
                       className="w-full px-4 py-3 bg-glacier-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-gold-500 text-sm"
                     />
-                    <div className="grid grid-cols-3 gap-4">
-                      <input
-                        name="city"
-                        placeholder="City"
-                        value={formData.city}
+                    <div className="grid grid-cols-2 gap-4">
+                      <select
+                        name="division"
+                        value={formData.division}
                         onChange={handleChange}
-                        required
-                        className="px-4 py-3 bg-glacier-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-gold-500 text-sm"
-                      />
+                        className="px-4 py-3 bg-glacier-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-gold-500 text-sm"
+                      >
+                        {bdDivisions.map((div) => (
+                          <option key={div} value={div}>
+                            {div} Division
+                          </option>
+                        ))}
+                      </select>
                       <input
-                        name="state"
-                        placeholder="State"
-                        value={formData.state}
-                        onChange={handleChange}
-                        required
-                        className="px-4 py-3 bg-glacier-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-gold-500 text-sm"
-                      />
-                      <input
-                        name="zip"
-                        placeholder="ZIP code"
-                        value={formData.zip}
+                        name="area"
+                        placeholder="Area / Thana (e.g. Banani)"
+                        value={formData.area}
                         onChange={handleChange}
                         required
                         className="px-4 py-3 bg-glacier-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-gold-500 text-sm"
                       />
                     </div>
+                    <input
+                      name="address"
+                      placeholder="House, Road & Flat No."
+                      value={formData.address}
+                      onChange={handleChange}
+                      required
+                      className="w-full px-4 py-3 bg-glacier-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-gold-500 text-sm"
+                    />
                   </div>
                 </>
               )}
@@ -212,48 +228,109 @@ export default function Checkout() {
                 <>
                   <h2 className="text-base font-semibold text-slate-900 mb-6 flex items-center gap-2.5">
                     <Lock className="w-4 h-4 text-gold-500" />
-                    Payment Details
+                    Select Payment Method
                   </h2>
-                  <div className="space-y-4">
-                    <input
-                      name="nameOnCard"
-                      placeholder="Name on card"
-                      value={formData.nameOnCard}
-                      onChange={handleChange}
-                      required
-                      className="w-full px-4 py-3 bg-glacier-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-gold-500 text-sm"
-                    />
-                    <input
-                      name="cardNumber"
-                      placeholder="Card number"
-                      value={formData.cardNumber}
-                      onChange={handleChange}
-                      required
-                      className="w-full px-4 py-3 bg-glacier-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-gold-500 text-sm"
-                    />
-                    <div className="grid grid-cols-2 gap-4">
+
+                  <div className="space-y-3 mb-6">
+                    {paymentMethods.map((method) => {
+                      const active = paymentMethod === method.id;
+                      return (
+                        <button
+                          key={method.id}
+                          type="button"
+                          onClick={() => setPaymentMethod(method.id)}
+                          className={`w-full flex items-center gap-4 p-4 rounded-xl border text-left transition-colors ${
+                            active
+                              ? "border-slate-900 bg-glacier-50"
+                              : "border-slate-200 bg-white hover:border-slate-300"
+                          }`}
+                        >
+                          <div
+                            className={`w-10 h-10 rounded-lg flex items-center justify-center ${
+                              active ? "bg-slate-900 text-white" : "bg-glacier-100 text-slate-600"
+                            }`}
+                          >
+                            <method.icon className="w-4 h-4" />
+                          </div>
+                          <div className="flex-1">
+                            <p className="text-sm font-semibold text-slate-900">{method.label}</p>
+                            <p className="text-xs text-slate-500">{method.desc}</p>
+                          </div>
+                          <div
+                            className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                              active ? "border-slate-900" : "border-slate-300"
+                            }`}
+                          >
+                            {active && <div className="w-2 h-2 rounded-full bg-slate-900" />}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {paymentMethod === "bkash" && (
+                    <div className="space-y-4 p-4 rounded-xl bg-glacier-50 border border-slate-200">
+                      <p className="text-xs text-slate-600">
+                        Send <strong className="font-tech text-slate-900">৳{total.toLocaleString()}</strong> to bKash/Nagad Merchant: <strong className="font-tech text-gold-600">01711-000000</strong>
+                      </p>
                       <input
-                        name="expiry"
-                        placeholder="MM/YY"
-                        value={formData.expiry}
+                        name="mfsNumber"
+                        type="tel"
+                        placeholder="Your bKash / Nagad Number"
+                        value={formData.mfsNumber}
                         onChange={handleChange}
                         required
-                        className="px-4 py-3 bg-glacier-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-gold-500 text-sm"
+                        className="w-full px-4 py-3 bg-white border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-gold-500 text-sm"
                       />
                       <input
-                        name="cvv"
-                        placeholder="CVV"
-                        value={formData.cvv}
+                        name="trxId"
+                        placeholder="Transaction ID (TrxID)"
+                        value={formData.trxId}
                         onChange={handleChange}
                         required
-                        className="px-4 py-3 bg-glacier-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-gold-500 text-sm"
+                        className="w-full px-4 py-3 bg-white border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-gold-500 text-sm"
                       />
                     </div>
-                  </div>
-                  <p className="flex items-center gap-2 text-xs text-slate-500 mt-4">
-                    <Lock className="w-3.5 h-3.5 text-gold-500" />
-                    256-bit SSL encrypted payment processing
-                  </p>
+                  )}
+
+                  {paymentMethod === "card" && (
+                    <div className="space-y-4">
+                      <input
+                        name="nameOnCard"
+                        placeholder="Name on card"
+                        value={formData.nameOnCard}
+                        onChange={handleChange}
+                        required
+                        className="w-full px-4 py-3 bg-glacier-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-gold-500 text-sm"
+                      />
+                      <input
+                        name="cardNumber"
+                        placeholder="Card number"
+                        value={formData.cardNumber}
+                        onChange={handleChange}
+                        required
+                        className="w-full px-4 py-3 bg-glacier-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-gold-500 text-sm"
+                      />
+                      <div className="grid grid-cols-2 gap-4">
+                        <input
+                          name="expiry"
+                          placeholder="MM/YY"
+                          value={formData.expiry}
+                          onChange={handleChange}
+                          required
+                          className="px-4 py-3 bg-glacier-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-gold-500 text-sm"
+                        />
+                        <input
+                          name="cvv"
+                          placeholder="CVV"
+                          value={formData.cvv}
+                          onChange={handleChange}
+                          required
+                          className="px-4 py-3 bg-glacier-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-gold-500 text-sm"
+                        />
+                      </div>
+                    </div>
+                  )}
                 </>
               )}
 
@@ -263,12 +340,12 @@ export default function Checkout() {
                   <div className="space-y-4 mb-6">
                     <div className="bg-glacier-50 border border-slate-200 rounded-lg p-4">
                       <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gold-600 mb-1.5">
-                        Ship To
+                        Deliver To
                       </h3>
                       <p className="text-sm text-slate-700 leading-relaxed">
-                        {formData.firstName} {formData.lastName} · {formData.phone}<br />
-                        {formData.address}<br />
-                        {formData.city}, {formData.state} {formData.zip}
+                        {formData.firstName} {formData.lastName} · <span className="font-tech">{formData.phone}</span><br />
+                        {formData.address}, {formData.area}<br />
+                        {formData.division}, Bangladesh
                       </p>
                     </div>
                     <div className="bg-glacier-50 border border-slate-200 rounded-lg p-4">
@@ -276,7 +353,7 @@ export default function Checkout() {
                         Payment Method
                       </h3>
                       <p className="text-sm text-slate-700">
-                        Card ending in {formData.cardNumber.slice(-4) || "****"}
+                        {paymentMethods.find((m) => m.id === paymentMethod)?.label}
                       </p>
                     </div>
                   </div>
@@ -288,8 +365,8 @@ export default function Checkout() {
                           <p className="text-sm font-medium text-slate-900 truncate">{item.name}</p>
                           <p className="text-xs text-slate-500">Qty: {item.quantity}</p>
                         </div>
-                        <p className="text-sm font-medium text-slate-900 tabular-nums">
-                          ${(item.price * item.quantity).toFixed(2)}
+                        <p className="font-tech text-sm font-medium text-slate-900 tabular-nums">
+                          ৳{(item.price * item.quantity).toLocaleString()}
                         </p>
                       </div>
                     ))}
@@ -311,7 +388,7 @@ export default function Checkout() {
                   type="submit"
                   className="ml-auto px-7 py-3.5 bg-slate-900 text-white rounded-lg text-xs font-semibold uppercase tracking-[0.14em] hover:bg-gold-500 transition-colors"
                 >
-                  {step === 3 ? `Place Order · $${total.toFixed(2)}` : "Continue"}
+                  {step === 3 ? `Confirm Order · ৳${total.toLocaleString()}` : "Continue"}
                 </button>
               </div>
             </div>
@@ -323,24 +400,20 @@ export default function Checkout() {
               <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500 mb-4">
                 Order Summary
               </h2>
-              <div className="space-y-3 text-sm tabular-nums">
+              <div className="space-y-3 text-sm tabular-nums font-tech">
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Subtotal ({items.length} items)</span>
-                  <span className="text-slate-900 font-medium">${cartTotal.toFixed(2)}</span>
+                  <span className="text-slate-500 font-sans">Subtotal ({items.length} items)</span>
+                  <span className="text-slate-900 font-medium">৳{cartTotal.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Shipping</span>
-                  <span className={shipping === 0 ? "text-gold-600 font-medium" : "text-slate-900 font-medium"}>
-                    {shipping === 0 ? "Complimentary" : `$${shipping.toFixed(2)}`}
+                  <span className="text-slate-500 font-sans">Delivery ({formData.division})</span>
+                  <span className={deliveryFee === 0 ? "text-gold-600 font-medium" : "text-slate-900 font-medium"}>
+                    {deliveryFee === 0 ? "Complimentary" : `৳${deliveryFee.toLocaleString()}`}
                   </span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Estimated Tax</span>
-                  <span className="text-slate-900 font-medium">${tax.toFixed(2)}</span>
-                </div>
                 <div className="border-t border-slate-200 pt-3 flex justify-between font-semibold text-base">
-                  <span className="text-slate-900">Total</span>
-                  <span className="text-slate-900">${total.toFixed(2)}</span>
+                  <span className="text-slate-900 font-sans">Total</span>
+                  <span className="text-slate-900">৳{total.toLocaleString()}</span>
                 </div>
               </div>
             </div>

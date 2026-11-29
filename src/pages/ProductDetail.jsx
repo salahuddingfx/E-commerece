@@ -132,12 +132,12 @@ export default function ProductDetail() {
 
             <div className="font-tech flex items-baseline gap-3 mb-6 pb-6 border-b border-slate-200 tabular-nums">
               <span className="text-2xl font-semibold text-slate-900">
-                ${product.price.toFixed(2)}
+                ৳{product.price.toLocaleString()}
               </span>
               {product.originalPrice && (
                 <>
                   <span className="text-base text-slate-400 line-through">
-                    ${product.originalPrice.toFixed(2)}
+                    ৳{product.originalPrice.toLocaleString()}
                   </span>
                   <span className="text-xs font-semibold text-gold-600">
                     Save {Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}%
@@ -236,9 +236,9 @@ export default function ProductDetail() {
             {/* Trust badges */}
             <div className="grid grid-cols-3 gap-4 py-6 border-t border-slate-200">
               {[
-                { icon: Truck, text: "Free Shipping" },
-                { icon: RefreshCw, text: "30-Day Returns" },
-                { icon: ShieldCheck, text: "2-Year Warranty" },
+                { icon: Truck, text: "Free over ৳3,000" },
+                { icon: RefreshCw, text: "7-Day Returns" },
+                { icon: ShieldCheck, text: "COD & bKash" },
               ].map((badge) => (
                 <div key={badge.text} className="flex flex-col items-center text-center gap-1.5">
                   <badge.icon className="w-4 h-4 text-gold-500" strokeWidth={1.75} />
@@ -294,9 +294,10 @@ export default function ProductDetail() {
 
           {activeTab === "shipping" && (
             <div className="text-sm text-slate-600 space-y-2.5 max-w-xl">
-              <p><strong className="text-slate-900">Complimentary Standard Shipping:</strong> Orders over $50 (5–7 business days)</p>
-              <p><strong className="text-slate-900">Express Courier:</strong> 2–3 business days ($9.99)</p>
-              <p><strong className="text-slate-900">Returns:</strong> Complimentary returns within 30 days of delivery</p>
+              <p><strong className="text-slate-900">Complimentary Delivery:</strong> On orders over ৳3,000 anywhere in Bangladesh</p>
+              <p><strong className="text-slate-900">Inside Dhaka:</strong> 24–48 hours (৳80 under ৳3,000)</p>
+              <p><strong className="text-slate-900">Outside Dhaka (All 64 Districts):</strong> 2–4 business days (৳130 under ৳3,000)</p>
+              <p><strong className="text-slate-900">Returns:</strong> Instant check on delivery &amp; 7-day easy exchange</p>
             </div>
           )}
         </div>
