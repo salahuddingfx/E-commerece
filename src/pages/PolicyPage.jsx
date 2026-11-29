@@ -7,6 +7,7 @@ export default function PolicyPage({ policyKey }) {
 
   return (
     <div className="min-h-screen bg-glacier-50 text-slate-900">
+      <PageMeta title={policy.title} description={policy.intro} />
       {/* Header */}
       <section className="bg-white border-b border-slate-200 py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
