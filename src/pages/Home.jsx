@@ -266,39 +266,41 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Editorial Split Banner */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        <div className="grid grid-cols-1 lg:grid-cols-2 rounded-xl overflow-hidden border border-slate-200 bg-glacier-50">
-          <div className="p-10 md:p-14 flex flex-col justify-center">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-gold-600 mb-3">
-              Seasonal Archive
-            </p>
-            <h2 className="font-editorial text-3xl md:text-4xl font-bold text-slate-900 leading-tight mb-4">
-              Crafted for <span className="text-gold-500">Longevity</span>
-            </h2>
-            <p className="text-slate-600 text-sm leading-relaxed mb-8 max-w-md">
-              Enjoy up to 40% off selected leather goods, precision electronics, and organic wardrobe staples during our seasonal archive event.
-            </p>
-            <div>
-              <Link
-                to="/shop"
-                className="inline-flex items-center gap-2 bg-slate-900 text-white px-7 py-3.5 rounded-lg text-xs font-semibold uppercase tracking-[0.14em] hover:bg-gold-500 transition-colors"
-              >
-                Shop the Archive <ArrowRight className="w-4 h-4" />
-              </Link>
+      {/* Editorial Split Banner (Controlled from Admin) */}
+      {promo_banner?.enabled && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-2 rounded-xl overflow-hidden border border-slate-200 bg-glacier-50">
+            <div className="p-10 md:p-14 flex flex-col justify-center">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-gold-600 mb-3">
+                {promo_banner.eyebrow}
+              </p>
+              <h2 className="font-editorial text-3xl md:text-4xl font-bold text-slate-900 leading-tight mb-4">
+                {promo_banner.title} <span className="text-gold-500">{promo_banner.highlight}</span>
+              </h2>
+              <p className="text-slate-600 text-sm leading-relaxed mb-8 max-w-md">
+                {promo_banner.desc}
+              </p>
+              <div>
+                <Link
+                  to={promo_banner.ctaLink || "/shop"}
+                  className="inline-flex items-center gap-2 bg-slate-900 text-white px-7 py-3.5 rounded-lg text-xs font-semibold uppercase tracking-[0.14em] hover:bg-gold-500 transition-colors"
+                >
+                  {promo_banner.ctaText || "Shop Now"} <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </div>
+            <div className="aspect-16/10 lg:aspect-auto">
+              <img
+                src={promo_banner.image}
+                alt={promo_banner.title}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover"
+              />
             </div>
           </div>
-          <div className="aspect-16/10 lg:aspect-auto">
-            <img
-              src="https://images.unsplash.com/photo-1483985988635-76728e1935b8?w=1000"
-              alt="Seasonal Archive"
-              loading="lazy"
-              decoding="async"
-              className="w-full h-full object-cover"
-            />
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Trending Slider */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
