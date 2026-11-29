@@ -14,6 +14,7 @@ import {
 import { useCart } from "../context/CartContext";
 import { bdLocations, detectLocationFromAddress } from "../data/bdLocations";
 import toast from "react-hot-toast";
+import PageMeta from "../components/PageMeta";
 
 const paymentMethods = [
   { id: "cod", label: "Cash on Delivery", desc: "Pay in cash upon parcel arrival", icon: Banknote },
@@ -175,6 +176,7 @@ export default function Checkout() {
 
   return (
     <div className="min-h-screen bg-glacier-50 text-slate-900">
+      <PageMeta title="Checkout" description="Complete your order with Cash on Delivery, bKash, Nagad, or Card across all 64 districts in Bangladesh." />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Steps indicator */}
         <div className="max-w-md mx-auto flex items-center justify-between gap-1.5 sm:gap-3 mb-8 sm:mb-10">

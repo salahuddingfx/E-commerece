@@ -5,6 +5,7 @@ import {
   ShoppingCart,
   ArrowRight,
 } from "lucide-react";
+import PageMeta from "../components/PageMeta";
 
 export default function OrderSuccess() {
   const location = useLocation();
@@ -19,6 +20,7 @@ export default function OrderSuccess() {
 
   return (
     <div className="min-h-screen bg-glacier-50 text-slate-900 py-20 px-4">
+      <PageMeta title={`Order Confirmed (${order.id})`} />
       <div className="max-w-xl mx-auto">
         <div className="bg-white border border-slate-200 rounded-xl p-8 sm:p-12 text-center shadow-xs animate-fade-in">
           <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-gold-50 border border-gold-300 flex items-center justify-center">
