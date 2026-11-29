@@ -61,28 +61,32 @@ html {
 }
 
 /* Light luxury Swiper Navigation */
+:root {
+  --swiper-navigation-size: 42px;
+  --swiper-navigation-sides-offset: 16px;
+}
 .swiper-button-next,
 .swiper-button-prev {
   color: #0f172a !important;
-  background: rgba(255, 255, 255, 0.9) !important;
+  background: rgba(255, 255, 255, 0.92) !important;
   backdrop-filter: blur(10px) !important;
   width: 42px !important;
   height: 42px !important;
   border-radius: 50% !important;
   border: 1px solid #e2e8f0 !important;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1) !important;
   transition: all 0.25s ease !important;
+}
+.swiper-button-next svg,
+.swiper-button-prev svg {
+  width: 15px !important;
+  height: 15px !important;
 }
 .swiper-button-next:hover,
 .swiper-button-prev:hover {
   color: #ffffff !important;
   background: #0f172a !important;
   border-color: #0f172a !important;
-}
-.swiper-button-next::after,
-.swiper-button-prev::after {
-  font-size: 14px !important;
-  font-weight: 600 !important;
 }
 .swiper-pagination-bullet {
   background: rgba(255, 255, 255, 0.5) !important;
