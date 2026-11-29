@@ -18,6 +18,7 @@ import ProductCard from "../components/ProductCard";
 import PageMeta from "../components/PageMeta";
 import { ProductCardSkeleton } from "../components/Skeletons";
 import { fetchProducts } from "../services/api";
+import { useSSE } from "../hooks/useSSE";
 import { useCart } from "../context/CartContext";
 import toast from "react-hot-toast";
 

@@ -19,6 +19,7 @@ import ProductCard from "../components/ProductCard";
 import PageMeta from "../components/PageMeta";
 import { ImageWithSkeleton } from "../components/Skeletons";
 import { fetchProducts } from "../services/api";
+import { useSSE } from "../hooks/useSSE";
 
 const heroSlides = [
   {
@@ -74,6 +75,12 @@ export default function Home() {
   useEffect(() => {
     fetchProducts().then(setProducts);
   }, []);
+
+  useSSE({
+    onProductsUpdated: () => {
+      fetchProducts().then(setProducts);
+    },
+  });
 
   const featured = products.slice(0, 6);
   const trending = products.slice(4, 10);
