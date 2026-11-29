@@ -1,0 +1,99 @@
+import { Link } from "react-router-dom";
+import { Plus, Star } from "lucide-react";
+import { useCart } from "../context/CartContext";
+import toast from "react-hot-toast";
+
+export default function ProductCard({ product }) {
+  const { dispatch } = useCart();
+
+  const handleAddToCart = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dispatch({
+      type: "ADD_TO_CART",
+      payload: {
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        image: product.image,
+        selectedSize: product.sizes[0],
+        selectedColor: product.colors[0],
+      },
+    });
+    toast.success(`${product.name} added to bag`);
+  };
+
+  const discount = product.originalPrice
+    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
+    : 0;
+
+  return (
+    <Link
+      to={`/product/${product.id}`}
+      className="group block bg-white rounded-xl overflow-hidden border border-slate-200/80 hover:border-gold-400 hover:shadow-lg hover:shadow-slate-900/5 transition-all duration-300"
+    >
+      {/* Image Container */}
+      <div className="relative overflow-hidden aspect-[4/5] bg-glacier-100">
+        <img
+          src={product.image}
+          alt={product.name}
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+        />
+
+        {/* Minimal Badges */}
+        <div className="absolute top-3 left-3 flex flex-col gap-1.5">
+          {product.badge && (
+            <span className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] bg-white/95 backdrop-blur-md text-slate-900 border border-slate-200 rounded shadow-xs">
+              {product.badge}
+            </span>
+          )}
+        </div>
+
+        {discount > 0 && (
+          <span className="absolute top-3 right-3 px-2 py-1 text-[10px] font-semibold tracking-wider bg-slate-900 text-white rounded tabular-nums">
+            -{discount}%
+          </span>
+        )}
+
+        {/* Quick Add Slide-Up Bar */}
+        <div className="absolute inset-x-3 bottom-3 translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
+          <button
+            onClick={handleAddToCart}
+            className="w-full py-2.5 px-4 bg-slate-900/95 hover:bg-gold-500 text-white backdrop-blur-md rounded-lg text-xs font-semibold uppercase tracking-[0.12em] flex items-center justify-center gap-1.5 transition-colors shadow-md"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Quick Add
+          </button>
+        </div>
+      </div>
+
+      {/* Product Info */}
+      <div className="p-4">
+        <div className="flex items-center justify-between gap-2 mb-1">
+          <p className="text-[11px] text-slate-500 uppercase tracking-[0.12em] font-medium">
+            {product.category}
+          </p>
+          <div className="flex items-center gap-1">
+            <Star className="w-3 h-3 text-gold-400 fill-gold-400" />
+            <span className="text-[11px] text-slate-600 tabular-nums">{product.rating}</span>
+          </div>
+        </div>
+
+        <h3 className="text-sm font-medium text-slate-900 mb-2 line-clamp-1 group-hover:text-gold-600 transition-colors">
+          {product.name}
+        </h3>
+
+        <div className="flex items-baseline gap-2 tabular-nums">
+          <span className="text-sm font-semibold text-slate-900">
+            ${product.price.toFixed(2)}
+          </span>
+          {product.originalPrice && (
+            <span className="text-xs text-slate-400 line-through">
+              ${product.originalPrice.toFixed(2)}
+            </span>
+          )}
+        </div>
+      </div>
+    </Link>
+  );
+}

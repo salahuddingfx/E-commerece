@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@theme {
+  --color-glacier-50: #f8fafc;
+  --color-glacier-100: #f1f5f9;
+  --color-glacier-200: #e2e8f0;
+  --color-gold-50: #fbf8f1;
+  --color-gold-100: #f5eedb;
+  --color-gold-200: #eadab6;
+  --color-gold-300: #dcc088;
+  --color-gold-400: #c59b27;
+  --color-gold-500: #b0861c;
+  --color-gold-600: #8f6b14;
+  --color-gold: #c59b27;
+
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+/* Clean light scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #c59b27;
+}
+
+::selection {
+  background: rgba(197, 155, 39, 0.2);
+  color: #0f172a;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Light luxury Swiper Navigation */
+.swiper-button-next,
+.swiper-button-prev {
+  color: #0f172a !important;
+  background: rgba(255, 255, 255, 0.9) !important;
+  backdrop-filter: blur(10px) !important;
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 50% !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08) !important;
+  transition: all 0.25s ease !important;
+}
+.swiper-button-next:hover,
+.swiper-button-prev:hover {
+  color: #ffffff !important;
+  background: #0f172a !important;
+  border-color: #0f172a !important;
+}
+.swiper-button-next::after,
+.swiper-button-prev::after {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+}
+.swiper-pagination-bullet {
+  background: rgba(255, 255, 255, 0.5) !important;
+  width: 24px !important;
+  height: 2px !important;
+  border-radius: 1px !important;
+  opacity: 1 !important;
+  transition: all 0.3s ease !important;
+}
+.swiper-pagination-bullet-active {
+  background: #c59b27 !important;
+  width: 36px !important;
+}

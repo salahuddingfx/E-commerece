@@ -1,0 +1,320 @@
+import { useState } from "react";
+import { useParams, Link } from "react-router-dom";
+import {
+  Star,
+  Heart,
+  ShoppingBag,
+  Truck,
+  RefreshCw,
+  ShieldCheck,
+  Minus,
+  Plus,
+} from "lucide-react";
+import products from "../data/products";
+import ProductCard from "../components/ProductCard";
+import { useCart } from "../context/CartContext";
+import toast from "react-hot-toast";
+
+export default function ProductDetail() {
+  const { id } = useParams();
+  const product = products.find((p) => p.id === parseInt(id));
+  const { dispatch } = useCart();
+
+  const [selectedImage, setSelectedImage] = useState(0);
+  const [selectedSize, setSelectedSize] = useState("");
+  const [selectedColor, setSelectedColor] = useState("");
+  const [quantity, setQuantity] = useState(1);
+  const [activeTab, setActiveTab] = useState("description");
+
+  if (!product) {
+    return (
+      <div className="min-h-screen bg-white text-slate-900 flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="font-editorial text-3xl font-semibold mb-3">Piece Not Found</h2>
+          <Link to="/shop" className="text-xs uppercase tracking-[0.14em] text-gold-600 hover:underline">
+            Return to Shop
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const related = products
+    .filter((p) => p.category === product.category && p.id !== product.id)
+    .slice(0, 4);
+
+  const handleAddToCart = () => {
+    dispatch({
+      type: "ADD_TO_CART",
+      payload: {
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        image: product.image,
+        selectedSize: selectedSize || product.sizes[0],
+        selectedColor: selectedColor || product.colors[0],
+        quantity,
+      },
+    });
+    toast.success(`${product.name} added to bag`);
+  };
+
+  return (
+    <div className="min-h-screen bg-white text-slate-900">
+      {/* Breadcrumb */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] text-slate-400">
+          <Link to="/" className="hover:text-slate-900 transition-colors">Home</Link>
+          <span>/</span>
+          <Link to="/shop" className="hover:text-slate-900 transition-colors">Shop</Link>
+          <span>/</span>
+          <span className="text-slate-900 font-medium">{product.name}</span>
+        </div>
+      </div>
+
+      {/* Product */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+          {/* Images */}
+          <div>
+            <div className="aspect-[4/5] rounded-xl overflow-hidden bg-glacier-100 border border-slate-200 mb-3">
+              <img
+                src={product.images[selectedImage]}
+                alt={product.name}
+                className="w-full h-full object-cover"
+              />
+            </div>
+            {product.images.length > 1 && (
+              <div className="flex gap-3">
+                {product.images.map((img, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setSelectedImage(i)}
+                    className={`w-20 h-24 rounded-lg overflow-hidden border transition-all ${
+                      selectedImage === i
+                        ? "border-slate-900 ring-1 ring-slate-900"
+                        : "border-slate-200 opacity-65 hover:opacity-100"
+                    }`}
+                  >
+                    <img src={img} alt="" className="w-full h-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Details */}
+          <div className="lg:pt-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-600 mb-2">
+              {product.category}
+            </p>
+            <h1 className="font-editorial text-3xl md:text-4xl font-semibold text-slate-900 mb-3">
+              {product.name}
+            </h1>
+
+            <div className="flex items-center gap-3 mb-5">
+              <div className="flex gap-0.5">
+                {[...Array(5)].map((_, i) => (
+                  <Star
+                    key={i}
+                    className={`w-4 h-4 ${
+                      i < Math.floor(product.rating)
+                        ? "text-gold-400 fill-gold-400"
+                        : "text-slate-200"
+                    }`}
+                  />
+                ))}
+              </div>
+              <span className="text-xs text-slate-500 tabular-nums">
+                {product.rating} ({product.reviews} reviews)
+              </span>
+            </div>
+
+            <div className="flex items-baseline gap-3 mb-6 pb-6 border-b border-slate-200 tabular-nums">
+              <span className="text-2xl font-semibold text-slate-900">
+                ${product.price.toFixed(2)}
+              </span>
+              {product.originalPrice && (
+                <>
+                  <span className="text-base text-slate-400 line-through">
+                    ${product.originalPrice.toFixed(2)}
+                  </span>
+                  <span className="text-xs font-semibold text-gold-600">
+                    Save {Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}%
+                  </span>
+                </>
+              )}
+            </div>
+
+            <p className="text-sm text-slate-600 mb-8 leading-relaxed">{product.description}</p>
+
+            {/* Size */}
+            {product.sizes.length > 1 && (
+              <div className="mb-6">
+                <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 mb-3">
+                  Size
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {product.sizes.map((size) => (
+                    <button
+                      key={size}
+                      onClick={() => setSelectedSize(size)}
+                      className={`px-4 py-2 rounded-lg border text-xs font-medium transition-colors ${
+                        (selectedSize || product.sizes[0]) === size
+                          ? "border-slate-900 bg-slate-900 text-white"
+                          : "border-slate-200 bg-glacier-50 text-slate-700 hover:border-slate-400"
+                      }`}
+                    >
+                      {size}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Color */}
+            <div className="mb-6">
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 mb-3">
+                Finish — <span className="text-slate-900">{selectedColor || product.colors[0]}</span>
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {product.colors.map((color) => (
+                  <button
+                    key={color}
+                    onClick={() => setSelectedColor(color)}
+                    className={`px-4 py-2 rounded-lg border text-xs font-medium transition-colors ${
+                      (selectedColor || product.colors[0]) === color
+                        ? "border-slate-900 bg-slate-900 text-white"
+                        : "border-slate-200 bg-glacier-50 text-slate-700 hover:border-slate-400"
+                    }`}
+                  >
+                    {color}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Quantity */}
+            <div className="mb-8">
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 mb-3">
+                Quantity
+              </h3>
+              <div className="inline-flex items-center border border-slate-200 bg-glacier-50 rounded-lg">
+                <button
+                  onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                  className="p-3 text-slate-500 hover:text-slate-900 transition-colors"
+                >
+                  <Minus className="w-3.5 h-3.5" />
+                </button>
+                <span className="w-10 text-center text-sm font-medium text-slate-900 tabular-nums">{quantity}</span>
+                <button
+                  onClick={() => setQuantity(quantity + 1)}
+                  className="p-3 text-slate-500 hover:text-slate-900 transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Actions */}
+            <div className="flex gap-3 mb-8">
+              <button
+                onClick={handleAddToCart}
+                className="flex-1 flex items-center justify-center gap-2 bg-slate-900 text-white py-3.5 rounded-lg text-xs font-semibold uppercase tracking-[0.14em] hover:bg-gold-500 transition-colors"
+              >
+                <ShoppingBag className="w-4 h-4" />
+                Add to Bag
+              </button>
+              <button
+                aria-label="Save to wishlist"
+                className="p-3.5 border border-slate-200 bg-glacier-50 rounded-lg text-slate-500 hover:text-gold-600 hover:border-gold-400 transition-colors"
+              >
+                <Heart className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Trust badges */}
+            <div className="grid grid-cols-3 gap-4 py-6 border-t border-slate-200">
+              {[
+                { icon: Truck, text: "Free Shipping" },
+                { icon: RefreshCw, text: "30-Day Returns" },
+                { icon: ShieldCheck, text: "2-Year Warranty" },
+              ].map((badge) => (
+                <div key={badge.text} className="flex flex-col items-center text-center gap-1.5">
+                  <badge.icon className="w-4 h-4 text-gold-500" strokeWidth={1.75} />
+                  <span className="text-[11px] text-slate-600">{badge.text}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Tabs */}
+        <div className="mt-16 border-t border-slate-200 pt-10">
+          <div className="flex gap-8 border-b border-slate-200 mb-8">
+            {["description", "reviews", "shipping"].map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`pb-3 text-xs font-semibold uppercase tracking-[0.14em] transition-colors border-b-2 ${
+                  activeTab === tab
+                    ? "border-slate-900 text-slate-900"
+                    : "border-transparent text-slate-400 hover:text-slate-700"
+                }`}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
+
+          {activeTab === "description" && (
+            <div className="text-sm text-slate-600 space-y-4 max-w-2xl leading-relaxed">
+              <p>{product.description}</p>
+              <ul className="list-disc list-inside space-y-2 text-slate-500">
+                <li>Crafted from ethically sourced, enduring materials</li>
+                <li>Individually inspected for finish and proportion</li>
+                <li>Presented in signature protective packaging</li>
+              </ul>
+            </div>
+          )}
+
+          {activeTab === "reviews" && (
+            <div className="py-6 text-slate-600 text-sm">
+              <p className="font-medium text-slate-900 mb-1">
+                {product.reviews} verified client reviews
+              </p>
+              <p>
+                Average rating: <span className="text-gold-600 font-semibold">{product.rating} / 5.0</span>
+              </p>
+              <Link to="/reviews" className="text-xs uppercase tracking-[0.14em] text-gold-600 hover:underline mt-4 inline-block font-semibold">
+                Read Client Reviews →
+              </Link>
+            </div>
+          )}
+
+          {activeTab === "shipping" && (
+            <div className="text-sm text-slate-600 space-y-2.5 max-w-xl">
+              <p><strong className="text-slate-900">Complimentary Standard Shipping:</strong> Orders over $50 (5–7 business days)</p>
+              <p><strong className="text-slate-900">Express Courier:</strong> 2–3 business days ($9.99)</p>
+              <p><strong className="text-slate-900">Returns:</strong> Complimentary returns within 30 days of delivery</p>
+            </div>
+          )}
+        </div>
+
+        {/* Related Products */}
+        {related.length > 0 && (
+          <div className="mt-20">
+            <h2 className="font-editorial text-2xl md:text-3xl font-semibold text-slate-900 mb-8">
+              Complementing Pieces
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {related.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
