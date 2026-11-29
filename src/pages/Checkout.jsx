@@ -177,11 +177,16 @@ export default function Checkout() {
     <div className="min-h-screen bg-glacier-50 text-slate-900">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Steps indicator */}
-        <div className="flex items-center justify-center gap-4 mb-10">
+        <div className="max-w-md mx-auto flex items-center justify-between gap-1.5 sm:gap-3 mb-8 sm:mb-10">
           {steps.map((s, i) => (
-            <div key={s} className="flex items-center gap-2.5">
+            <div
+              key={s}
+              className={`flex items-center gap-1.5 sm:gap-2.5 ${
+                i < steps.length - 1 ? "flex-1" : "shrink-0"
+              }`}
+            >
               <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold transition-colors ${
+                className={`w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-semibold transition-colors ${
                   step > i + 1
                     ? "bg-emerald-600 text-white"
                     : step === i + 1
@@ -189,10 +194,10 @@ export default function Checkout() {
                     : "bg-white text-slate-400 border border-slate-200"
                 }`}
               >
-                {step > i + 1 ? <Check className="w-4 h-4" /> : i + 1}
+                {step > i + 1 ? <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : i + 1}
               </div>
               <span
-                className={`text-xs uppercase tracking-[0.12em] font-medium ${
+                className={`text-[10px] sm:text-xs uppercase tracking-[0.06em] sm:tracking-[0.12em] font-medium whitespace-nowrap ${
                   step >= i + 1 ? "text-slate-900" : "text-slate-400"
                 }`}
               >
@@ -200,7 +205,7 @@ export default function Checkout() {
               </span>
               {i < steps.length - 1 && (
                 <div
-                  className={`w-10 h-px ${
+                  className={`flex-1 min-w-[12px] h-px ${
                     step > i + 1 ? "bg-emerald-600" : "bg-slate-200"
                   }`}
                 />
@@ -506,19 +511,19 @@ export default function Checkout() {
                 </>
               )}
 
-              <div className="flex justify-between mt-8">
+              <div className="flex flex-col-reverse sm:flex-row justify-between gap-3 mt-8">
                 {step > 1 && (
                   <button
                     type="button"
                     onClick={() => setStep(step - 1)}
-                    className="px-6 py-3 border border-slate-200 rounded-lg text-xs font-semibold uppercase tracking-[0.12em] text-slate-700 hover:bg-glacier-50 transition-colors"
+                    className="w-full sm:w-auto px-6 py-3 border border-slate-200 rounded-lg text-xs font-semibold uppercase tracking-[0.12em] text-slate-700 hover:bg-glacier-50 transition-colors"
                   >
                     Back
                   </button>
                 )}
                 <button
                   type="submit"
-                  className="ml-auto px-7 py-3.5 bg-slate-900 text-white rounded-lg text-xs font-semibold uppercase tracking-[0.14em] hover:bg-gold-500 transition-colors"
+                  className="w-full sm:w-auto sm:ml-auto px-7 py-3.5 bg-slate-900 text-white rounded-lg text-xs font-semibold uppercase tracking-[0.14em] hover:bg-gold-500 transition-colors"
                 >
                   {step === 3 ? `Confirm Order · ৳${total.toLocaleString()}` : "Continue"}
                 </button>
