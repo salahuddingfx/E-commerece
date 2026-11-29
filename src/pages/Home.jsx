@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -13,10 +14,11 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 import "swiper/css/effect-fade";
-import products, { reviewsData } from "../data/products";
+import fallbackProducts, { reviewsData } from "../data/products";
 import ProductCard from "../components/ProductCard";
 import PageMeta from "../components/PageMeta";
 import { ImageWithSkeleton } from "../components/Skeletons";
+import { fetchProducts } from "../services/api";
 
 const heroSlides = [
   {
@@ -67,6 +69,12 @@ const heroCategories = [
 ];
 
 export default function Home() {
+  const [products, setProducts] = useState(fallbackProducts);
+
+  useEffect(() => {
+    fetchProducts().then(setProducts);
+  }, []);
+
   const featured = products.slice(0, 6);
   const trending = products.slice(4, 10);
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import {
   Star,
@@ -12,18 +12,24 @@ import {
   Plus,
   CheckCircle2,
 } from "lucide-react";
-import products from "../data/products";
+import fallbackProducts from "../data/products";
 import ProductCard from "../components/ProductCard";
 import PageMeta from "../components/PageMeta";
 import { ImageWithSkeleton } from "../components/Skeletons";
+import { fetchProducts } from "../services/api";
 import { useCart } from "../context/CartContext";
 import toast from "react-hot-toast";
 
 export default function ProductDetail() {
   const { id } = useParams();
-  const product = products.find((p) => p.id === parseInt(id));
+  const [allProducts, setAllProducts] = useState(fallbackProducts);
+  const product = allProducts.find((p) => p.id === parseInt(id));
   const { items, dispatch } = useCart();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    fetchProducts().then(setAllProducts);
+  }, []);
 
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
