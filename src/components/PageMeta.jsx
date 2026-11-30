@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-const SITE_NAME = "ShopVerse Bangladesh";
+const SITE_NAME = import.meta.env.VITE_SITE_NAME || "ShopVerse Bangladesh";
 const DEFAULT_DESC =
   "ShopVerse Bangladesh — Curated footwear, leather bags, electronics, apparel, and home essentials with nationwide delivery across all 64 districts.";
 
