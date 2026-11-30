@@ -1,5 +1,5 @@
-import { lazy, Suspense } from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { lazy, Suspense, useEffect } from "react";
+import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { CartProvider } from "./context/CartContext";
 import { SettingsProvider } from "./context/SettingsContext";
@@ -7,6 +7,15 @@ import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ScrollToTop from "./components/ScrollToTop";
 import { PageSkeleton } from "./components/Skeletons";
+import { trackVisit } from "./services/api";
+
+function VisitorTracker() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    trackVisit(pathname);
+  }, [pathname]);
+  return null;
+}
 
 const Home = lazy(() => import("./pages/Home"));
 const Shop = lazy(() => import("./pages/Shop"));
@@ -26,6 +35,7 @@ function App() {
       <CartProvider>
         <Router>
         <ScrollToTop />
+        <VisitorTracker />
         <div className="flex flex-col min-h-screen bg-white text-slate-900">
           <Navbar />
           <main className="flex-1">

@@ -1,7 +1,9 @@
-import { useState } from "react";
-import { Star, ThumbsUp, MessageSquare } from "lucide-react";
-import { reviewsData } from "../data/products";
+import { useState, useEffect } from "react";
+import { Star, ThumbsUp, MessageSquare, CheckCircle2 } from "lucide-react";
+import { reviewsData as fallbackReviews } from "../data/products";
 import PageMeta from "../components/PageMeta";
+import { fetchReviews } from "../services/api";
+import { useSSE } from "../hooks/useSSE";
 
 const ratingBreakdown = [
   { stars: 5, pct: 68 },
@@ -13,11 +15,22 @@ const ratingBreakdown = [
 
 export default function Reviews() {
   const [filter, setFilter] = useState("all");
+  const [reviews, setReviews] = useState(fallbackReviews);
+
+  useEffect(() => {
+    fetchReviews().then(setReviews);
+  }, []);
+
+  useSSE({
+    onReviewsUpdated: () => {
+      fetchReviews().then(setReviews);
+    },
+  });
 
   const filtered =
     filter === "all"
-      ? reviewsData
-      : reviewsData.filter((r) => r.rating === parseInt(filter));
+      ? reviews
+      : reviews.filter((r) => Number(r.rating) === parseInt(filter));
 
   return (
     <div className="bg-glacier-50 text-slate-900 min-h-screen">
@@ -52,7 +65,7 @@ export default function Reviews() {
                     <Star key={i} className="w-4 h-4 text-gold-400 fill-gold-400" />
                   ))}
                 </div>
-                <p className="text-xs text-slate-500">Based on {reviewsData.length} reviews</p>
+                <p className="text-xs text-slate-500">Based on {reviews.length} reviews</p>
               </div>
 
               <div className="space-y-2 mb-6">
@@ -126,9 +139,16 @@ export default function Reviews() {
                     </div>
                   </div>
 
-                  <span className="inline-block text-[10px] uppercase tracking-[0.12em] bg-glacier-50 border border-slate-200 text-gold-600 px-2.5 py-1 rounded mb-3 font-medium">
-                    {review.product}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <span className="inline-block text-[10px] uppercase tracking-[0.12em] bg-glacier-50 border border-slate-200 text-gold-600 px-2.5 py-1 rounded font-medium">
+                      {review.product}
+                    </span>
+                    {review.order_code && (
+                      <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.1em] bg-emerald-50 border border-emerald-200 text-emerald-700 px-2 py-1 rounded font-medium">
+                        <CheckCircle2 className="w-3 h-3" /> Verified Purchase
+                      </span>
+                    )}
+                  </div>
                   <h4 className="text-sm font-semibold text-slate-900 mb-1.5">{review.title}</h4>
                   <p className="text-slate-600 text-sm leading-relaxed mb-4">{review.comment}</p>
 

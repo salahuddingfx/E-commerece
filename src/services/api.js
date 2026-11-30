@@ -99,3 +99,28 @@ export async function validateCoupon(code, subtotal) {
     return { valid: false, error: "Could not validate promo code" };
   }
 }
+
+export async function trackVisit(path) {
+  try {
+    await fetch(`${API_BASE}/api/track-visit`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ path }),
+    });
+  } catch {
+    // Ignore when offline
+  }
+}
+
+export async function submitReview(payload) {
+  try {
+    const res = await fetch(`${API_BASE}/api/reviews`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    return await res.json();
+  } catch {
+    return { error: "Could not submit review" };
+  }
+}

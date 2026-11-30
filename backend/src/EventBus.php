@@ -23,6 +23,7 @@ class EventBus
                 'products_version' => 1,
                 'orders_version' => 1,
                 'settings_version' => 1,
+                'reviews_version' => 1,
                 'last_order' => null,
             ];
             file_put_contents($file, json_encode($initial), LOCK_EX);
@@ -33,6 +34,7 @@ class EventBus
             'products_version' => 1,
             'orders_version' => 1,
             'settings_version' => 1,
+            'reviews_version' => 1,
             'last_order' => null,
         ];
     }
@@ -49,6 +51,8 @@ class EventBus
             }
         } elseif ($channel === 'settings') {
             $state['settings_version'] = (int) ($state['settings_version'] ?? 1) + 1;
+        } elseif ($channel === 'reviews') {
+            $state['reviews_version'] = (int) ($state['reviews_version'] ?? 1) + 1;
         }
         file_put_contents(self::stateFile(), json_encode($state), LOCK_EX);
     }

@@ -183,6 +183,15 @@ $app->get('/api/events', function (Request $request, Response $response): Respon
             flush();
         }
 
+        if (($current['reviews_version'] ?? 0) !== ($lastState['reviews_version'] ?? 0)) {
+            echo "event: reviews_updated\n";
+            echo 'data: ' . json_encode($current) . "\n\n";
+            if (ob_get_level() > 0) {
+                @ob_flush();
+            }
+            flush();
+        }
+
         $lastState = $current;
         sleep(1);
     }
@@ -209,6 +218,63 @@ $app->get('/api/products/{id}', function (Request $request, Response $response, 
 $app->get('/api/reviews', function (Request $request, Response $response) use ($pdo): Response {
     $rows = $pdo->query('SELECT * FROM reviews ORDER BY id DESC')->fetchAll();
     return jsonResponse($response, ['reviews' => $rows]);
+});
+
+$app->post('/api/reviews', function (Request $request, Response $response) use ($pdo): Response {
+    $data = $request->getParsedBody() ?: json_decode((string) $request->getBody(), true) ?: [];
+    $orderCode = strtoupper(trim((string) ($data['orderId'] ?? '')));
+    $phone = preg_replace('/[\s\-()]/', '', trim((string) ($data['phone'] ?? '')));
+    $productName = trim((string) ($data['product'] ?? ''));
+    $rating = max(1, min(5, (int) ($data['rating'] ?? 5)));
+    $title = trim((string) ($data['title'] ?? ''));
+    $comment = trim((string) ($data['comment'] ?? ''));
+
+    if ($orderCode === '' || $title === '' || $comment === '' || $productName === '') {
+        return jsonResponse($response, ['error' => 'All review fields are required'], 400);
+    }
+
+    // Verify order exists, belongs to this phone (if provided), and is DELIVERED
+    $stmt = $pdo->prepare("SELECT * FROM orders WHERE UPPER(order_code) = ? AND status = 'delivered'");
+    $stmt->execute([$orderCode]);
+    $order = $stmt->fetch();
+
+    if (!$order) {
+        return jsonResponse($response, ['error' => 'Only delivered orders can submit a verified review'], 403);
+    }
+
+    if ($phone !== '' && preg_replace('/[\s\-()]/', '', $order['phone']) !== $phone) {
+        return jsonResponse($response, ['error' => 'Order verification failed'], 403);
+    }
+
+    $name = $order['customer_name'] ?: 'Verified Client';
+    $parts = preg_split('/\s+/', trim($name));
+    $avatar = strtoupper(substr($parts[0] ?? 'V', 0, 1) . substr($parts[1] ?? ($parts[0] ?? 'C'), 0, 1));
+
+    $ins = $pdo->prepare('INSERT INTO reviews (name, avatar, rating, date, title, comment, product, helpful, order_code) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)');
+    $ins->execute([$name, $avatar, $rating, date('Y-m-d'), $title, $comment, $productName, $orderCode]);
+
+    // Update product rating & review count
+    $pStmt = $pdo->prepare('UPDATE products SET reviews_count = reviews_count + 1, rating = ROUND(((rating * reviews_count) + ?) / (reviews_count + 1), 1) WHERE name = ?');
+    $pStmt->execute([$rating, $productName]);
+
+    EventBus::bump('reviews');
+    EventBus::bump('products');
+
+    return jsonResponse($response, ['success' => true], 201);
+});
+
+$app->post('/api/track-visit', function (Request $request, Response $response) use ($pdo): Response {
+    $data = $request->getParsedBody() ?: json_decode((string) $request->getBody(), true) ?: [];
+    $path = substr(trim((string) ($data['path'] ?? '/')), 0, 250) ?: '/';
+    $serverParams = $request->getServerParams();
+    $ip = $serverParams['REMOTE_ADDR'] ?? '127.0.0.1';
+    $ua = $request->getHeaderLine('User-Agent') ?: 'unknown';
+    $visitorHash = hash('sha256', $ip . '|' . $ua);
+
+    $stmt = $pdo->prepare('INSERT INTO visitors (visitor_hash, page_path, visit_date) VALUES (?, ?, CURDATE())');
+    $stmt->execute([$visitorHash, $path]);
+
+    return jsonResponse($response, ['ok' => true]);
 });
 
 $app->get('/api/settings', function (Request $request, Response $response) use ($pdo): Response {
@@ -418,17 +484,20 @@ $app->post('/admin/login', function (Request $request, Response $response) use (
     $username = trim((string) ($data['username'] ?? ''));
     $password = (string) ($data['password'] ?? '');
 
-    $stmt = $pdo->prepare('SELECT * FROM admins WHERE username = ?');
+    $stmt = $pdo->prepare('SELECT * FROM admins WHERE username = ? AND active = 1');
     $stmt->execute([$username]);
     $admin = $stmt->fetch();
 
     if ($admin && password_verify($password, $admin['password_hash'])) {
+        session_regenerate_id(true);
         $_SESSION['admin_id'] = $admin['id'];
         $_SESSION['admin_name'] = $admin['name'];
+        $_SESSION['admin_role'] = $admin['role'] ?? 'super_admin';
+        $pdo->prepare('UPDATE admins SET last_login = NOW() WHERE id = ?')->execute([$admin['id']]);
         return $response->withHeader('Location', '/admin')->withStatus(302);
     }
 
-    return $renderer->render($response, 'admin/login.php', ['error' => 'Invalid username or password']);
+    return $renderer->render($response, 'admin/login.php', ['error' => 'Invalid credentials or account disabled']);
 });
 
 $app->get('/admin/logout', function (Request $request, Response $response): Response {
@@ -444,11 +513,17 @@ $app->group('/admin', function ($group) use ($pdo, $renderer) {
             'orders' => (int) $pdo->query('SELECT COUNT(*) FROM orders')->fetchColumn(),
             'products' => (int) $pdo->query('SELECT COUNT(*) FROM products')->fetchColumn(),
             'pending' => (int) $pdo->query("SELECT COUNT(*) FROM orders WHERE status IN ('processing', 'confirmed')")->fetchColumn(),
+            'total_views' => (int) $pdo->query('SELECT COUNT(*) FROM visitors')->fetchColumn(),
+            'unique_visitors' => (int) $pdo->query('SELECT COUNT(DISTINCT visitor_hash) FROM visitors')->fetchColumn(),
+            'today_views' => (int) $pdo->query('SELECT COUNT(*) FROM visitors WHERE visit_date = CURDATE()')->fetchColumn(),
+            'today_unique' => (int) $pdo->query('SELECT COUNT(DISTINCT visitor_hash) FROM visitors WHERE visit_date = CURDATE()')->fetchColumn(),
         ];
+        $topPages = $pdo->query('SELECT page_path, COUNT(*) AS views FROM visitors GROUP BY page_path ORDER BY views DESC LIMIT 5')->fetchAll();
         $recentOrders = $pdo->query('SELECT * FROM orders ORDER BY id DESC LIMIT 6')->fetchAll();
         return $renderer->render($response, 'admin/dashboard.php', [
             'page' => 'dashboard',
             'stats' => $stats,
+            'topPages' => $topPages,
             'recentOrders' => $recentOrders,
         ]);
     });
@@ -815,6 +890,56 @@ $app->group('/admin', function ($group) use ($pdo, $renderer) {
         $_SESSION['flash'] = 'Offer deleted.';
         EventBus::bump('settings');
         return $response->withHeader('Location', '/admin/offers')->withStatus(302);
+    });
+
+    // Multi-Admin Users Management
+    $group->get('/users', function (Request $request, Response $response) use ($pdo, $renderer): Response {
+        $admins = $pdo->query('SELECT id, username, name, role, active, last_login, created_at FROM admins ORDER BY id ASC')->fetchAll();
+        return $renderer->render($response, 'admin/users.php', [
+            'page' => 'users',
+            'admins' => $admins,
+            'currentAdminId' => (int) ($_SESSION['admin_id'] ?? 0),
+            'flash' => $_SESSION['flash'] ?? null,
+        ]);
+    });
+
+    $group->post('/users/create', function (Request $request, Response $response) use ($pdo): Response {
+        $data = (array) $request->getParsedBody();
+        $username = trim((string) ($data['username'] ?? ''));
+        $name = trim((string) ($data['name'] ?? ''));
+        $password = (string) ($data['password'] ?? '');
+        $role = in_array($data['role'] ?? '', ['super_admin', 'manager', 'staff'], true) ? $data['role'] : 'manager';
+
+        if ($username !== '' && $name !== '' && strlen($password) >= 6) {
+            try {
+                $stmt = $pdo->prepare('INSERT INTO admins (username, password_hash, name, role, active) VALUES (?, ?, ?, ?, 1)');
+                $stmt->execute([$username, password_hash($password, PASSWORD_DEFAULT), $name, $role]);
+                $_SESSION['flash'] = "Admin user '{$username}' created!";
+            } catch (\Throwable $e) {
+                $_SESSION['flash'] = "Username '{$username}' already exists.";
+            }
+        } else {
+            $_SESSION['flash'] = 'Please provide username, name, and password (min 6 chars).';
+        }
+        return $response->withHeader('Location', '/admin/users')->withStatus(302);
+    });
+
+    $group->post('/users/toggle/{id}', function (Request $request, Response $response, array $args) use ($pdo): Response {
+        $id = (int) $args['id'];
+        if ($id !== (int) ($_SESSION['admin_id'] ?? 0)) {
+            $pdo->prepare('UPDATE admins SET active = 1 - active WHERE id = ?')->execute([$id]);
+            $_SESSION['flash'] = 'Admin status updated.';
+        }
+        return $response->withHeader('Location', '/admin/users')->withStatus(302);
+    });
+
+    $group->post('/users/delete/{id}', function (Request $request, Response $response, array $args) use ($pdo): Response {
+        $id = (int) $args['id'];
+        if ($id !== (int) ($_SESSION['admin_id'] ?? 0)) {
+            $pdo->prepare('DELETE FROM admins WHERE id = ?')->execute([$id]);
+            $_SESSION['flash'] = 'Admin user removed.';
+        }
+        return $response->withHeader('Location', '/admin/users')->withStatus(302);
     });
 })->add($requireAdmin);
 

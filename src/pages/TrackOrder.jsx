@@ -11,10 +11,12 @@ import {
   PackageX,
   Calendar,
   ChevronRight,
+  Star,
 } from "lucide-react";
 import PageMeta from "../components/PageMeta";
-import { trackOrders } from "../services/api";
+import { trackOrders, submitReview } from "../services/api";
 import { useSSE } from "../hooks/useSSE";
+import toast from "react-hot-toast";
 
 const demoOrders = [
   {
@@ -63,6 +65,13 @@ export default function TrackOrder() {
   const [matchedOrders, setMatchedOrders] = useState([]);
   const [selectedOrderId, setSelectedOrderId] = useState("");
   const [searched, setSearched] = useState(false);
+
+  // Verified Review form state (only enabled when order status === "delivered")
+  const [reviewProduct, setReviewProduct] = useState("");
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewTitle, setReviewTitle] = useState("");
+  const [reviewComment, setReviewComment] = useState("");
+  const [reviewSubmitted, setReviewSubmitted] = useState(false);
 
   const findOrders = (mode, value) => {
     const clean = value.trim();
@@ -380,6 +389,102 @@ export default function TrackOrder() {
                 ))}
               </div>
             </div>
+
+            {/* Verified Review Form (Unlocked ONLY when Order is Delivered) */}
+            {activeOrder.status === "delivered" && (
+              <div className="bg-white rounded-xl p-6 border border-gold-300 shadow-xs">
+                <p className="font-tech text-[10px] font-semibold uppercase tracking-[0.16em] text-gold-600 mb-1">
+                  Verified Delivery Unlocked
+                </p>
+                <h3 className="text-base font-semibold text-slate-900 mb-4">
+                  Write a Verified Product Review
+                </h3>
+                {reviewSubmitted ? (
+                  <p className="text-sm text-emerald-700 font-medium">
+                    Thank you! Your verified review has been published to the Reviews page.
+                  </p>
+                ) : (
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const chosenProduct = reviewProduct || activeOrder.items[0]?.name || "";
+                      const res = await submitReview({
+                        orderId: activeOrder.id,
+                        phone: activeOrder.phone,
+                        product: chosenProduct,
+                        rating: reviewRating,
+                        title: reviewTitle,
+                        comment: reviewComment,
+                      });
+                      if (res.success) {
+                        toast.success("Verified review published!");
+                        setReviewSubmitted(true);
+                        setReviewTitle("");
+                        setReviewComment("");
+                      } else {
+                        toast.error(res.error || "Could not submit review");
+                      }
+                    }}
+                    className="space-y-4"
+                  >
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <select
+                        value={reviewProduct || activeOrder.items[0]?.name || ""}
+                        onChange={(e) => setReviewProduct(e.target.value)}
+                        className="px-3.5 py-2.5 bg-glacier-50 border border-slate-200 rounded-lg text-sm text-slate-900"
+                      >
+                        {activeOrder.items.map((it, i) => (
+                          <option key={i} value={it.name}>
+                            {it.name}
+                          </option>
+                        ))}
+                      </select>
+                      <div className="flex items-center gap-1.5 px-3.5 py-2 bg-glacier-50 border border-slate-200 rounded-lg">
+                        <span className="text-xs text-slate-500 mr-1">Rating:</span>
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <button
+                            key={star}
+                            type="button"
+                            onClick={() => setReviewRating(star)}
+                            className="p-0.5"
+                          >
+                            <Star
+                              className={`w-4 h-4 ${
+                                star <= reviewRating
+                                  ? "text-gold-400 fill-gold-400"
+                                  : "text-slate-300"
+                              }`}
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <input
+                      type="text"
+                      required
+                      value={reviewTitle}
+                      onChange={(e) => setReviewTitle(e.target.value)}
+                      placeholder="Review headline (e.g. Excellent quality)"
+                      className="w-full px-3.5 py-2.5 bg-glacier-50 border border-slate-200 rounded-lg text-sm"
+                    />
+                    <textarea
+                      rows={3}
+                      required
+                      value={reviewComment}
+                      onChange={(e) => setReviewComment(e.target.value)}
+                      placeholder="Share your experience with the delivered product..."
+                      className="w-full px-3.5 py-2.5 bg-glacier-50 border border-slate-200 rounded-lg text-sm resize-none"
+                    />
+                    <button
+                      type="submit"
+                      className="px-6 py-2.5 bg-slate-900 text-white rounded-lg text-xs font-semibold uppercase tracking-[0.14em] hover:bg-gold-500 transition-colors"
+                    >
+                      Publish Verified Review
+                    </button>
+                  </form>
+                )}
+              </div>
+            )}
           </div>
         )}
 
