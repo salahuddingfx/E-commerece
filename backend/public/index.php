@@ -941,6 +941,86 @@ $app->group('/admin', function ($group) use ($pdo, $renderer) {
         }
         return $response->withHeader('Location', '/admin/users')->withStatus(302);
     });
+
+    // Sales & Accounting Module
+    $group->get('/accounting', function (Request $request, Response $response) use ($pdo, $renderer): Response {
+        $grossSales = (int) $pdo->query("SELECT COALESCE(SUM(total), 0) FROM orders WHERE status != 'cancelled'")->fetchColumn();
+        $deliveredRevenue = (int) $pdo->query("SELECT COALESCE(SUM(total), 0) FROM orders WHERE status = 'delivered'")->fetchColumn();
+        $pendingReceivable = (int) $pdo->query("SELECT COALESCE(SUM(total), 0) FROM orders WHERE status IN ('processing', 'confirmed', 'shipped', 'out_for_delivery')")->fetchColumn();
+        $cancelledTotal = (int) $pdo->query("SELECT COALESCE(SUM(total), 0) FROM orders WHERE status = 'cancelled'")->fetchColumn();
+        $deliveryFees = (int) $pdo->query("SELECT COALESCE(SUM(delivery_fee), 0) FROM orders WHERE status != 'cancelled'")->fetchColumn();
+        $totalExpenses = (int) $pdo->query("SELECT COALESCE(SUM(amount), 0) FROM expenses")->fetchColumn();
+
+        $paymentBreakdown = $pdo->query("SELECT payment_method, COUNT(*) AS order_count, COALESCE(SUM(total), 0) AS sum_total FROM orders WHERE status != 'cancelled' GROUP BY payment_method ORDER BY sum_total DESC")->fetchAll();
+        $topProducts = $pdo->query("SELECT oi.product_name, SUM(oi.quantity) AS units_sold, SUM(oi.quantity * oi.price) AS revenue FROM order_items oi JOIN orders o ON o.id = oi.order_id WHERE o.status != 'cancelled' GROUP BY oi.product_name ORDER BY revenue DESC LIMIT 6")->fetchAll();
+        $dailySales = $pdo->query("SELECT DATE(created_at) AS sale_date, COUNT(*) AS orders_count, COALESCE(SUM(total), 0) AS revenue FROM orders WHERE status != 'cancelled' GROUP BY DATE(created_at) ORDER BY sale_date DESC LIMIT 10")->fetchAll();
+        $expenses = $pdo->query("SELECT * FROM expenses ORDER BY expense_date DESC, id DESC LIMIT 20")->fetchAll();
+
+        return $renderer->render($response, 'admin/accounting.php', [
+            'page' => 'accounting',
+            'summary' => [
+                'gross_sales' => $grossSales,
+                'delivered_revenue' => $deliveredRevenue,
+                'pending_receivable' => $pendingReceivable,
+                'cancelled_total' => $cancelledTotal,
+                'delivery_fees' => $deliveryFees,
+                'total_expenses' => $totalExpenses,
+                'net_profit' => $grossSales - $totalExpenses,
+            ],
+            'paymentBreakdown' => $paymentBreakdown,
+            'topProducts' => $topProducts,
+            'dailySales' => $dailySales,
+            'expenses' => $expenses,
+            'flash' => $_SESSION['flash'] ?? null,
+        ]);
+    });
+
+    $group->post('/accounting/expense', function (Request $request, Response $response) use ($pdo): Response {
+        $data = (array) $request->getParsedBody();
+        $title = trim((string) ($data['title'] ?? ''));
+        $amount = (int) ($data['amount'] ?? 0);
+        if ($title !== '' && $amount > 0) {
+            $stmt = $pdo->prepare('INSERT INTO expenses (title, category, amount, expense_date, note) VALUES (?, ?, ?, ?, ?)');
+            $stmt->execute([
+                $title,
+                trim((string) ($data['category'] ?? 'Operations')),
+                $amount,
+                trim((string) ($data['expense_date'] ?? date('Y-m-d'))) ?: date('Y-m-d'),
+                trim((string) ($data['note'] ?? '')),
+            ]);
+            $_SESSION['flash'] = 'Expense recorded.';
+        }
+        return $response->withHeader('Location', '/admin/accounting')->withStatus(302);
+    });
+
+    $group->post('/accounting/expense/delete/{id}', function (Request $request, Response $response, array $args) use ($pdo): Response {
+        $pdo->prepare('DELETE FROM expenses WHERE id = ?')->execute([(int) $args['id']]);
+        $_SESSION['flash'] = 'Expense deleted.';
+        return $response->withHeader('Location', '/admin/accounting')->withStatus(302);
+    });
+
+    $group->get('/accounting/export.csv', function (Request $request, Response $response) use ($pdo): Response {
+        $orders = $pdo->query('SELECT order_code, customer_name, phone, district, payment_method, delivery_fee, total, status, created_at FROM orders ORDER BY id DESC')->fetchAll();
+        $csv = "Order ID,Customer,Phone,District,Payment Method,Delivery Fee (BDT),Total (BDT),Status,Date\n";
+        foreach ($orders as $o) {
+            $csv .= sprintf(
+                "\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",%d,%d,\"%s\",\"%s\"\n",
+                $o['order_code'],
+                str_replace('"', '""', $o['customer_name']),
+                $o['phone'],
+                $o['district'],
+                $o['payment_method'],
+                (int) $o['delivery_fee'],
+                (int) $o['total'],
+                $o['status'],
+                $o['created_at']
+            );
+        }
+        $response->getBody()->write($csv);
+        return $response
+            ->withHeader('Content-Type', 'text/csv; charset=UTF-8')
+            ->withHeader('Content-Disposition', 'attachment; filename="shopverse-sales-ledger.csv"');
+    });
 })->add($requireAdmin);
 
 $app->run();
